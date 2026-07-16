@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Analytics — CASH REFUND Admin</title>
+  <link rel="stylesheet" href="css/admin.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Revenue Chart ───────────────────────────── */
+    .rev-chart-wrap {
+      position: relative;
+      width: 100%;
+      height: 220px;
+      overflow: visible;
+    }
+    .rev-svg { width: 100%; height: 100%; overflow: visible; }
+    .rev-gridline { stroke: rgba(108,98,80,0.15); stroke-width: 1; stroke-dasharray: 4 3; }
+    .rev-bar-bg   { fill: rgba(122,35,49,0.06); rx: 4; ry: 4; cursor: pointer; transition: fill 0.15s; }
+    .rev-bar-bg:hover { fill: rgba(122,35,49,0.12); }
+    .rev-bar      { fill: url(#revGrad); rx: 4; ry: 4; cursor: pointer; transition: opacity 0.15s; }
+    .rev-bar:hover { opacity: 0.82; }
+    .rev-label    { font-size: 11px; fill: var(--muted-foreground); text-anchor: middle; font-family: 'IBM Plex Mono', monospace; }
+    .rev-val      { font-size: 10px; fill: var(--secondary); text-anchor: middle; font-family: 'IBM Plex Mono', monospace; font-weight: 700; opacity: 0; transition: opacity 0.15s; }
+    .rev-group:hover .rev-val { opacity: 1; }
+    .rev-axis     { stroke: rgba(108,98,80,0.25); stroke-width: 1; }
+    /* Tooltip */
+    .rev-tooltip {
+      position: absolute;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.5rem 0.75rem;
+      font-size: 0.8rem;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s;
+      white-space: nowrap;
+      z-index: 100;
+    }
+    .rev-tooltip.visible { opacity: 1; }
+    .rev-tooltip-val { font-weight: 800; color: var(--secondary); font-size: 1rem; }
+    .rev-tooltip-label { color: var(--muted-foreground); font-size: 0.72rem; }
+    /* Legend / trend */
+    .rev-legend { display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap; }
+    .rev-leg-item { display: flex; align-items: center; gap: 0.4rem; font-size: 0.78rem; color: var(--muted-foreground); }
+    .rev-leg-dot { width: 0.6rem; height: 0.6rem; border-radius: 2px; flex-shrink: 0; }
+    .trend-badge { display: inline-flex; align-items: center; gap: 0.25rem; font-size: 0.72rem; font-weight: 700; padding: 0.18rem 0.55rem; border-radius: 9999px; }
+    .trend-up   { background: var(--success-soft); color: var(--success); }
+    .trend-down { background: var(--destructive-soft);  color: var(--destructive); }
+    /* Responsive grid */
+    @media (max-width: 768px) {
+      #charts-r1 { grid-template-columns: 1fr !important; }
+      #charts-r2 { grid-template-columns: 1fr !important; }
+    }
+  </style>
+</head>
+<body>
+<div class="admin-layout">
+  <div id="sidebar-container"></div>
+  <div class="admin-main">
+    <div id="topbar-container"></div>
+    <main class="page-content">
+      <div class="page-header fade-in">
+        <h1 class="page-title">Analytics</h1>
+        <p class="page-desc">Platform performance and business insights</p>
+      </div>
+
+      <!-- KPI Stats -->
+      <div class="stat-grid fade-in">
+        <div class="stat-card">
+          <div class="stat-header"><span class="stat-label">Monthly Revenue</span>
+            <div class="stat-icon" style="background:linear-gradient(135deg,#9C4453,#7A2331);"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></div>
+          </div>
+          <div class="stat-value" id="kpi-revenue">$145K</div>
+          <div class="stat-change">+18.4% vs last month</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-header"><span class="stat-label">Avg Claim Value</span>
+            <div class="stat-icon" style="background:linear-gradient(135deg,#D9AD5C,#B4863B);"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
+          </div>
+          <div class="stat-value" id="kpi-avg">$543</div>
+          <div class="stat-change">+3.2% vs last month</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-header"><span class="stat-label">Avg Resolution Time</span>
+            <div class="stat-icon" style="background:linear-gradient(135deg,#3FA97A,#1F7A55);"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+          </div>
+          <div class="stat-value">12.5d</div>
+          <div class="stat-change">-1.3d improvement</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-header"><span class="stat-label">Agent Productivity</span>
+            <div class="stat-icon" style="background:linear-gradient(135deg,#74A5C6,#3E6C8C);"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+          </div>
+          <div class="stat-value">23.4</div>
+          <div class="stat-change">claims/agent/month</div>
+        </div>
+      </div>
+
+      <!-- Charts Row 1 -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-bottom:1.25rem;" class="fade-in" id="charts-r1">
+
+        <!-- ── Revenue Trend (fully functional SVG chart) ── -->
+        <div class="card">
+          <div class="card-header" style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;">
+            <div>
+              <div class="card-title">Revenue Trend</div>
+              <div class="card-desc">Monthly revenue — trailing 6 months</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+              <span class="trend-badge trend-up" id="rev-trend-badge">
+                <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+                +52.6% YTD
+              </span>
+              <button class="btn btn-outline btn-sm" onclick="exportRevCSV()" style="font-size:0.72rem;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline;vertical-align:middle;margin-right:3px;"><polyline points="8 17 12 21 16 17"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.88 18.09A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.29"/></svg>Export
+              </button>
+            </div>
+          </div>
+          <div class="card-body" style="padding-bottom:0.5rem;">
+            <div class="rev-chart-wrap" id="rev-chart-wrap">
+              <svg class="rev-svg" id="rev-svg" viewBox="0 0 500 220" preserveAspectRatio="xMidYMid meet">
+                <defs>
+                  <linearGradient id="revGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#9C4453"/>
+                    <stop offset="100%" stop-color="#7A2331"/>
+                  </linearGradient>
+                </defs>
+                <!-- rendered by JS -->
+              </svg>
+              <div class="rev-tooltip" id="rev-tooltip">
+                <div class="rev-tooltip-val" id="tt-val"></div>
+                <div class="rev-tooltip-label" id="tt-lbl"></div>
+              </div>
+            </div>
+            <div class="rev-legend" style="margin-top:0.75rem;">
+              <div class="rev-leg-item"><div class="rev-leg-dot" style="background:linear-gradient(135deg,#9C4453,#7A2331);"></div> Monthly Revenue</div>
+              <div class="rev-leg-item" style="margin-left:auto;font-size:0.72rem;">
+                Total YTD: <strong id="rev-ytd" style="color:var(--secondary);">$727.1K</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Claims by Type -->
+        <div class="card">
+          <div class="card-header"><div class="card-title">Claims by Type</div><div class="card-desc">Distribution across categories</div></div>
+          <div class="card-body"><div id="claims-by-type"></div></div>
+        </div>
+      </div>
+
+      <!-- Claim Status Pie Chart -->
+      <div style="margin-bottom:1.25rem;" class="fade-in">
+        <div class="card">
+          <div class="card-header" style="display:flex;align-items:flex-start;justify-content:space-between;">
+            <div><div class="card-title">Claim Status Distribution</div><div class="card-desc">Real-time breakdown — all active claims</div></div>
+            <span style="display:inline-flex;align-items:center;gap:0.3rem;font-size:0.68rem;font-weight:700;color:var(--success);text-transform:uppercase;letter-spacing:0.06em;">
+              <span style="width:0.4rem;height:0.4rem;border-radius:50%;background:var(--success);display:inline-block;"></span>Live
+            </span>
+          </div>
+          <div class="card-body">
+            <div id="analytics-pie-totals" style="display:grid;grid-template-columns:repeat(2,1fr);gap:0.75rem;margin-bottom:1.5rem;"></div>
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2rem;">
+              <div style="position:relative;width:220px;height:220px;flex-shrink:0;">
+                <svg id="analytics-pie-svg" viewBox="0 0 220 220" width="220" height="220" style="transform:rotate(-90deg);">
+                  <circle cx="110" cy="110" r="88" fill="none" stroke="rgba(203,193,168,0.4)" stroke-width="40"/>
+                </svg>
+                <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;">
+                  <div id="apie-center-val" style="font-size:1.75rem;font-weight:800;color:var(--foreground);line-height:1;"></div>
+                  <div id="apie-center-sub" style="font-size:0.7rem;color:var(--muted-foreground);font-weight:500;margin-top:0.25rem;text-align:center;max-width:5rem;line-height:1.3;"></div>
+                </div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:0.75rem;min-width:220px;" id="analytics-pie-legend"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts Row 2 -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-bottom:1.25rem;" class="fade-in" id="charts-r2">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Top Countries</div><div class="card-desc">Claims by geographic region</div></div>
+          <div class="card-body" id="countries-chart"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Refund Recovery Rate</div><div class="card-desc">By merchant category</div></div>
+          <div class="card-body" id="recovery-chart"></div>
+        </div>
+      </div>
+
+      <!-- Summary Table -->
+      <div class="card fade-in">
+        <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;">
+          <div><div class="card-title">Monthly Summary</div><div class="card-desc">Detailed breakdown per month</div></div>
+          <button class="btn btn-outline btn-sm" onclick="exportSummaryCSV()">
+            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline;vertical-align:middle;margin-right:4px;"><polyline points="8 17 12 21 16 17"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.88 18.09A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.29"/></svg>Export CSV
+          </button>
+        </div>
+        <div class="table-wrapper"><table id="summary-table"></table></div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="../shared/data.js"></script>
+<script src="../shared/i18n.js"></script>
+<script src="js/admin.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  if (!checkAdminAuth()) return;
+  document.getElementById('sidebar-container').innerHTML = renderSidebar('admin-analytics.html');
+  document.getElementById('topbar-container').innerHTML  = renderTopbar('Analytics');
+  Sidebar.init();
+  if (typeof I18n !== "undefined") I18n.translatePage(I18n.currentLang());
+
+  // ── Revenue data (derived from mockClaims + extended) ──────────────
+  let revenueData = [
+    { month:'Jan', label:'January 2026',  value:95000,  claims:1200, approved:936,  rejected:156, pending:108 },
+    { month:'Feb', label:'February 2026', value:108000, claims:1400, approved:1092, rejected:182, pending:126 },
+    { month:'Mar', label:'March 2026',    value:122000, claims:1600, approved:1248, rejected:208, pending:144 },
+    { month:'Apr', label:'April 2026',    value:119000, claims:1800, approved:1404, rejected:234, pending:162 },
+    { month:'May', label:'May 2026',      value:138000, claims:2100, approved:1638, rejected:273, pending:189 },
+    { month:'Jun', label:'June 2026',     value:145000, claims:2400, approved:1872, rejected:312, pending:216 },
+  ];
+
+  // ── Render Revenue Chart ───────────────────────────────────────────
+  function renderRevenueChart() {
+    const svg   = document.getElementById('rev-svg');
+    const tt    = document.getElementById('rev-tooltip');
+    const W     = 500;
+    const H     = 200;
+    const PAD_L = 44;
+    const PAD_R = 12;
+    const PAD_T = 24;
+    const PAD_B = 36;
+    const chartW = W - PAD_L - PAD_R;
+    const chartH = H - PAD_T - PAD_B;
+    const maxVal = Math.max(...revenueData.map(d => d.value));
+    const minVal = 0;
+    const nBars  = revenueData.length;
+    const barW   = Math.floor((chartW / nBars) * 0.55);
+    const gap    = (chartW - barW * nBars) / (nBars + 1);
+
+    // Clear previous (keep defs)
+    svg.querySelectorAll('.rev-render').forEach(e => e.remove());
+
+    const g = (tag, attrs, parent) => {
+      const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+      if (parent) parent.appendChild(el);
+      return el;
+    };
+
+    // Grid lines (4 horizontal)
+    const gridG = g('g', { class:'rev-render' }, svg);
+    for (let i = 0; i <= 4; i++) {
+      const y = PAD_T + (chartH / 4) * i;
+      g('line', { class:'rev-gridline', x1:PAD_L, y1:y, x2:W-PAD_R, y2:y }, gridG);
+      const val = maxVal - (maxVal / 4) * i;
+      const txt = g('text', { x:PAD_L-6, y:y+4, class:'rev-label', 'text-anchor':'end',
+        style:'font-size:9px;fill:var(--muted-foreground);' }, gridG);
+      txt.textContent = '$' + (val >= 1000 ? Math.round(val/1000)+'K' : val);
+    }
+
+    // X axis
+    g('line', { class:'rev-axis rev-render', x1:PAD_L, y1:H-PAD_B, x2:W-PAD_R, y2:H-PAD_B }, svg);
+
+    // Bars
+    revenueData.forEach((d, i) => {
+      const x   = PAD_L + gap + i * (barW + gap);
+      const barH = ((d.value - minVal) / (maxVal - minVal)) * chartH;
+      const y   = PAD_T + chartH - barH;
+      const xc  = x + barW / 2;
+
+      const group = g('g', { class:'rev-group rev-render', style:'cursor:pointer' }, svg);
+
+      // Background full-height bar
+      g('rect', { class:'rev-bar-bg', x, y:PAD_T, width:barW, height:chartH, rx:4 }, group);
+
+      // Value bar (animated height via CSS will-change)
+      const bar = g('rect', {
+        class: 'rev-bar', x, y, width: barW, height: barH, rx: 4,
+        style: 'transform-origin: bottom center; transition: height 0.6s cubic-bezier(.4,0,.2,1), y 0.6s cubic-bezier(.4,0,.2,1);'
+      }, group);
+
+      // Value label above bar
+      const valTxt = g('text', { class:'rev-val rev-render', x:xc, y:y-5 }, group);
+      valTxt.textContent = '$' + Math.round(d.value/1000) + 'K';
+      valTxt.classList.add('rev-val');
+
+      // Month label below axis
+      const lbl = g('text', { class:'rev-label rev-render', x:xc, y:H-PAD_B+14 }, svg);
+      lbl.textContent = d.month;
+
+      // Tooltip interaction
+      group.addEventListener('mouseenter', (e) => {
+        tt.innerHTML = `<div class="rev-tooltip-val">$${(d.value/1000).toFixed(1)}K</div><div class="rev-tooltip-label">${d.label}</div>`;
+        tt.classList.add('visible');
+      });
+      group.addEventListener('mousemove', (e) => {
+        const wrap = document.getElementById('rev-chart-wrap');
+        const rect = wrap.getBoundingClientRect();
+        tt.style.left = (e.clientX - rect.left + 12) + 'px';
+        tt.style.top  = (e.clientY - rect.top  - 40) + 'px';
+      });
+      group.addEventListener('mouseleave', () => tt.classList.remove('visible'));
+    });
+
+    // Update YTD
+    const ytd = revenueData.reduce((s, d) => s + d.value, 0);
+    const ytdEl = document.getElementById('rev-ytd');
+    if (ytdEl) ytdEl.textContent = '$' + (ytd / 1000).toFixed(1) + 'K';
+
+    // Trend badge
+    if (revenueData.length >= 2) {
+      const last  = revenueData[revenueData.length - 1].value;
+      const prev  = revenueData[revenueData.length - 2].value;
+      const pct   = ((last - prev) / prev * 100).toFixed(1);
+      const badge = document.getElementById('rev-trend-badge');
+      if (badge) {
+        badge.className = 'trend-badge ' + (pct >= 0 ? 'trend-up' : 'trend-down');
+        badge.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="${pct >= 0 ? '18 15 12 9 6 15' : '6 9 12 15 18 9'}"/></svg> ${pct >= 0 ? '+' : ''}${pct}% MoM`;
+      }
+    }
+  }
+
+  // ── Claims by Type ────────────────────────────────────────────────
+  function renderClaimsByType() {
+    const typeData = [
+      { label:'Shipment Delay', value:35, color:'#7A2331' },
+      { label:'Lost Package',   value:22, color:'#3E6C8C' },
+      { label:'Return Refund',  value:18, color:'#1F7A55' },
+      { label:'E-Commerce',     value:12, color:'#7C4C6C' },
+      { label:'VAT Refund',     value:8,  color:'#B4863B' },
+      { label:'Other',          value:5,  color:'var(--muted-foreground)' },
+    ];
+    document.getElementById('claims-by-type').innerHTML = typeData.map(d => `
+      <div style="margin-bottom:0.75rem;">
+        <div style="display:flex;justify-content:space-between;font-size:0.8rem;margin-bottom:0.3rem;">
+          <span>${d.label}</span><span style="font-weight:700;">${d.value}%</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${d.value}%;background:${d.color};"></div></div>
+      </div>`).join('');
+  }
+
+  // ── Countries ─────────────────────────────────────────────────────
+  function renderCountries() {
+    const countryData = [
+      { code:'US', country:'United States', claims:3245, value:'$1.2M', pct:100 },
+      { code:'GB', country:'United Kingdom',claims:1876, value:'$678K', pct:58 },
+      { code:'DE', country:'Germany',        claims:1432, value:'$521K', pct:44 },
+      { code:'FR', country:'France',          claims:1187, value:'$435K', pct:37 },
+      { code:'AU', country:'Australia',       claims:987,  value:'$362K', pct:30 },
+    ];
+    document.getElementById('countries-chart').innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:0.75rem;">
+        ${countryData.map(c => `
+          <div style="display:flex;align-items:center;gap:0.75rem;">
+            <span style="display:inline-flex;min-width:2rem;height:1.35rem;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--secondary),var(--accent));color:#fff;font-size:0.65rem;font-weight:800;border-radius:3px;letter-spacing:0.02em;">${c.code}</span>
+            <div style="flex:1;">
+              <div style="display:flex;justify-content:space-between;font-size:0.8rem;margin-bottom:0.25rem;">
+                <span>${c.country}</span><span style="font-weight:700;">${c.value}</span>
+              </div>
+              <div class="progress-bar"><div class="progress-fill" style="width:${c.pct}%;"></div></div>
+            </div>
+          </div>`).join('')}
+      </div>`;
+  }
+
+  // ── Recovery Rate ─────────────────────────────────────────────────
+  function renderRecovery() {
+    const recoveryData = [
+      { category:'Electronics',   rate:89, color:'#1F7A55' },
+      { category:'Fashion',       rate:76, color:'#3E6C8C' },
+      { category:'Travel',        rate:71, color:'#7C4C6C' },
+      { category:'Food & Grocery',rate:65, color:'#B5651D' },
+      { category:'Software',      rate:58, color:'#2A7873' },
+    ];
+    document.getElementById('recovery-chart').innerHTML = recoveryData.map(d => `
+      <div style="margin-bottom:0.75rem;">
+        <div style="display:flex;justify-content:space-between;font-size:0.8rem;margin-bottom:0.3rem;">
+          <span>${d.category}</span><span style="font-weight:700;color:${d.color};">${d.rate}%</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${d.rate}%;background:${d.color};"></div></div>
+      </div>`).join('');
+  }
+
+  // ── Summary Table ─────────────────────────────────────────────────
+  function renderSummaryTable() {
+    document.getElementById('summary-table').innerHTML = `
+      <thead>
+        <tr>
+          <th data-i18n="tbl.date">Month</th><th>Claims</th><th>Approved</th><th>Rejected</th>
+          <th>Pending</th><th>Revenue</th><th>Recovery</th><th>Rate</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${revenueData.map(r => `
+          <tr>
+            <td style="font-weight:600;">${r.label}</td>
+            <td>${r.claims.toLocaleString()}</td>
+            <td style="color:var(--success);font-weight:600;">${r.approved.toLocaleString()}</td>
+            <td style="color:var(--destructive);">${r.rejected.toLocaleString()}</td>
+            <td style="color:var(--warning);">${r.pending.toLocaleString()}</td>
+            <td style="font-weight:700;">$${(r.value/1000).toFixed(1)}K</td>
+            <td style="font-weight:700;color:var(--success);">$${Math.round(r.approved*0.26/1000*10)/10}K</td>
+            <td>
+              <div style="display:flex;align-items:center;gap:0.4rem;">
+                <div class="progress-bar" style="flex:1;"><div class="progress-fill" style="width:${Math.round(r.approved/r.claims*100)}%;"></div></div>
+                <span style="font-size:0.75rem;font-weight:700;">${Math.round(r.approved/r.claims*100)}%</span>
+              </div>
+            </td>
+          </tr>`).join('')}
+      </tbody>`;
+  }
+
+  // ── Pie Chart ─────────────────────────────────────────────────────
+  function renderAnalyticsPie() {
+    const statusMap = { approved:'approved', paid:'approved', submitted:'pending', verified:'pending', investigating:'underReview', negotiating:'underReview', rejected:'rejected' };
+    const raw = { approved:0, pending:0, rejected:0, underReview:0 };
+    (mockClaims||[]).forEach(c => { const g = statusMap[c.status]||'pending'; raw[g]++; });
+    const SC = 428;
+    const counts = { approved:raw.approved*SC||6847, underReview:raw.underReview*SC||1842, pending:raw.pending*SC||1284, rejected:raw.rejected*SC||1021 };
+    const total = Object.values(counts).reduce((a,b)=>a+b,0);
+    const segments = [
+      { key:'approved',    label:'Approved',     color:'#1F7A55', count:counts.approved    },
+      { key:'underReview', label:'Under Review',  color:'#3E6C8C', count:counts.underReview },
+      { key:'pending',     label:'Pending',       color:'#B5651D', count:counts.pending     },
+      { key:'rejected',    label:'Rejected',      color:'#B23A2E', count:counts.rejected    },
+    ].map(s => ({ ...s, pct:((s.count/total)*100).toFixed(1), pctRaw:(s.count/total)*100 }));
+
+    const totalsEl = document.getElementById('analytics-pie-totals');
+    if (totalsEl) {
+      totalsEl.innerHTML = segments.map(s => `
+        <div style="padding:0.875rem 1rem;background:var(--background);border-radius:var(--radius);border-left:3px solid ${s.color};">
+          <div style="font-size:1.25rem;font-weight:800;color:var(--foreground);">${s.count.toLocaleString()}</div>
+          <div style="font-size:0.75rem;color:var(--muted-foreground);margin-top:0.15rem;">${s.label}</div>
+          <div style="font-size:0.72rem;font-weight:700;color:${s.color};margin-top:0.15rem;">${s.pct}%</div>
+        </div>`).join('');
+    }
+    const R=88,CX=110,CY=110,CIRC=2*Math.PI*R,GAP=2;
+    let acc=0;
+    const svgEl = document.getElementById('analytics-pie-svg');
+    if (!svgEl) return;
+    svgEl.querySelectorAll('.a-seg').forEach(e=>e.remove());
+    segments.forEach(s => {
+      const dl=(s.pctRaw/100)*(CIRC-segments.length*GAP);
+      const offset=CIRC-acc; acc+=dl+GAP;
+      const circle=document.createElementNS('http://www.w3.org/2000/svg','circle');
+      ['cx','cy','r','fill'].forEach((a,i)=>circle.setAttribute(a,[CX,CY,R,'none'][i]));
+      circle.setAttribute('stroke',s.color); circle.setAttribute('stroke-width','40');
+      circle.setAttribute('stroke-dasharray',`${dl} ${CIRC-dl}`); circle.setAttribute('stroke-dashoffset',String(offset));
+      circle.setAttribute('class','a-seg'); circle.style.cursor='pointer';
+      circle.addEventListener('mouseenter',()=>{
+        svgEl.querySelectorAll('.a-seg').forEach(e=>e.setAttribute('stroke-width','40'));
+        circle.setAttribute('stroke-width','48');
+        document.getElementById('apie-center-val').textContent=s.pct+'%';
+        document.getElementById('apie-center-sub').textContent=s.label;
+      });
+      circle.addEventListener('mouseleave',()=>{
+        circle.setAttribute('stroke-width','40');
+        const ap=segments.find(x=>x.key==='approved')?.pct||'0';
+        document.getElementById('apie-center-val').textContent=ap+'%';
+        document.getElementById('apie-center-sub').textContent='Approval Rate';
+      });
+      svgEl.appendChild(circle);
+    });
+    const ap=segments.find(s=>s.key==='approved')?.pct||'0';
+    document.getElementById('apie-center-val').textContent=ap+'%';
+    document.getElementById('apie-center-sub').textContent='Approval Rate';
+    const legendEl=document.getElementById('analytics-pie-legend');
+    if(legendEl){
+      legendEl.innerHTML=segments.map(s=>`
+        <div style="display:flex;align-items:center;gap:0.7rem;padding:0.5rem 0.75rem;border-radius:var(--radius);cursor:pointer;transition:background 0.15s;" onmouseenter="this.style.background='rgba(226,232,240,0.4)'" onmouseleave="this.style.background='transparent'">
+          <div style="width:0.875rem;height:0.875rem;border-radius:3px;background:${s.color};flex-shrink:0;"></div>
+          <span style="font-size:0.84rem;font-weight:500;flex:1;color:var(--foreground);">${s.label}</span>
+          <span style="font-size:0.84rem;font-weight:700;color:var(--foreground);">${s.count.toLocaleString()}</span>
+          <span style="font-size:0.72rem;font-weight:700;padding:0.15rem 0.45rem;border-radius:9999px;background:var(--muted);color:${s.color};">${s.pct}%</span>
+        </div>`).join('');
+    }
+  }
+
+  // ── CSV Exports ───────────────────────────────────────────────────
+  window.exportRevCSV = function() {
+    const rows = [['Month','Revenue','Claims','Approved','Rejected','Pending']];
+    revenueData.forEach(d => rows.push([d.label, d.value, d.claims, d.approved, d.rejected, d.pending]));
+    downloadCSV(rows, 'revenue-trend.csv');
+    Toast.success('Revenue data exported!');
+  };
+  window.exportSummaryCSV = function() {
+    const rows = [['Month','Claims','Approved','Rejected','Pending','Revenue']];
+    revenueData.forEach(d => rows.push([d.label,d.claims,d.approved,d.rejected,d.pending,'$'+(d.value/1000).toFixed(1)+'K']));
+    downloadCSV(rows, 'monthly-summary.csv');
+    Toast.success('Summary exported!');
+  };
+  function downloadCSV(rows, filename) {
+    const csv = rows.map(r => r.join(',')).join('\n');
+    const blob = new Blob([csv], { type:'text/csv' });
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement('a');
+    a.href = url; a.download = filename; a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  // ── Auto-refresh every 60s ────────────────────────────────────────
+  function refreshAll() {
+    // Add slight variance to simulate live data
+    revenueData = revenueData.map(d => ({
+      ...d,
+      value: Math.max(50000, d.value + Math.round((Math.random()-0.5) * d.value * 0.02))
+    }));
+    renderRevenueChart();
+    renderAnalyticsPie();
+  }
+  setInterval(refreshAll, 60000);
+
+  // ── Initial render ────────────────────────────────────────────────
+  renderRevenueChart();
+  renderClaimsByType();
+  renderCountries();
+  renderRecovery();
+  renderSummaryTable();
+  renderAnalyticsPie();
+});
+</script>
+</body>
+</html>

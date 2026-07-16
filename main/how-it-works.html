@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>How It Works &mdash; CASH REFUND</title>
+  <meta name="description" content="Learn how the CASH REFUND claims process works — from submission through verification, negotiation, and final payment." />
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    .hiw-step {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2.5rem;
+      align-items: center;
+      padding: 4.5rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .hiw-step:last-child { border-bottom: none; }
+    @media (min-width: 768px) {
+      .hiw-step { grid-template-columns: 1fr 1fr; gap: 4rem; }
+      .hiw-step.reverse .hiw-step-content { order: 2; }
+      .hiw-step.reverse .hiw-step-visual { order: 1; }
+    }
+    .hiw-step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 3rem;
+      height: 3rem;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--secondary), var(--accent));
+      color: white;
+      font-weight: 800;
+      font-size: 1.1rem;
+      margin-bottom: 1.25rem;
+    }
+    .hiw-step-tag {
+      display: inline-block;
+      background: rgba(37,99,235,0.1);
+      color: var(--secondary);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 0.2rem 0.65rem;
+      border-radius: 9999px;
+      margin-bottom: 0.75rem;
+    }
+    .hiw-step-title {
+      font-size: clamp(1.25rem, 3vw, 1.75rem);
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 1rem;
+      line-height: 1.2;
+    }
+    .hiw-step-desc {
+      color: var(--muted-foreground);
+      font-size: 0.95rem;
+      line-height: 1.8;
+      margin-bottom: 1.25rem;
+    }
+    .hiw-detail {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      font-size: 0.875rem;
+      color: var(--foreground);
+      margin-bottom: 0.5rem;
+    }
+    .hiw-detail svg { flex-shrink:0; margin-top: 2px; color: var(--secondary); }
+    .hiw-visual-box {
+      background: linear-gradient(135deg, rgba(37,99,235,0.06), rgba(6,182,212,0.06));
+      border: 1px solid var(--border);
+      border-radius: calc(var(--radius) * 1.5);
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .hiw-visual-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted-foreground);
+      margin-bottom: 0.5rem;
+    }
+    .hiw-stat-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.75rem 1rem;
+    }
+    .hiw-stat-label { font-size: 0.82rem; color: var(--muted-foreground); }
+    .hiw-stat-value { font-size: 0.82rem; font-weight: 700; color: var(--primary); }
+    .timeline-mini {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .timeline-mini-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.6rem 0.875rem;
+      font-size: 0.82rem;
+    }
+    .timeline-mini-dot {
+      width: 0.6rem;
+      height: 0.6rem;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .dot-done { background: var(--success); }
+    .dot-active { background: var(--secondary); }
+    .dot-pending { background: var(--muted); }
+    .faq-mini {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+    }
+    .faq-mini h4 { font-size:0.875rem; font-weight:700; color:var(--primary); margin-bottom:0.5rem; }
+    .faq-mini p { font-size:0.82rem; color:var(--muted-foreground); line-height:1.65; }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="container">
+      <div class="nav-inner">
+        <a href="index.html" class="nav-logo"><div class="nav-logo-icon"><img src="assets/images/brand/logo-icon.png" alt="Cash Refund logo"></div><span class="nav-logo-text">CASH REFUND</span></a>
+        <div class="nav-links">
+          <a href="index.html" class="nav-link"><span data-i18n="nav.home">Home</span></a>
+          <a href="about.html" class="nav-link"><span data-i18n="nav.about">About Us</span></a>
+          <a href="services.html" class="nav-link"><span data-i18n="nav.services">Services</span></a>
+          <a href="how-it-works.html" class="nav-link"><span data-i18n="nav.how">How It Works</span></a>
+          <a href="pricing.html" class="nav-link"><span data-i18n="nav.pricing">Pricing</span></a>
+          <a href="blog.html" class="nav-link"><span data-i18n="nav.blog">Blog</span></a>
+          <a href="index.html#faq" class="nav-link"><span data-i18n="nav.faq">FAQ</span></a>
+          <a href="contact.html" class="nav-link"><span data-i18n="nav.contact">Contact</span></a>
+        </div>
+        <div class="nav-actions">
+          <button class="theme-toggle" aria-label="Toggle theme"><span class="theme-toggle-icon"></span></button>
+          <div class="nav-cta">
+            <a href="submit-claim.html" class="btn btn-primary btn-sm"><span data-i18n="nav.submit">Submit Claim</span></a>
+            <a href="track-claim.html" class="btn btn-outline btn-sm"><span data-i18n="nav.track">Track Claim</span></a>
+          </div>
+          <button class="hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+        </div>
+      </div>
+      <div class="mobile-menu" id="mobile-menu">
+        <a href="index.html" class="nav-link"><span data-i18n="nav.home">Home</span></a>
+        <a href="about.html" class="nav-link"><span data-i18n="nav.about">About Us</span></a>
+        <a href="services.html" class="nav-link"><span data-i18n="nav.services">Services</span></a>
+        <a href="how-it-works.html" class="nav-link"><span data-i18n="nav.how">How It Works</span></a>
+        <a href="pricing.html" class="nav-link"><span data-i18n="nav.pricing">Pricing</span></a>
+        <a href="blog.html" class="nav-link"><span data-i18n="nav.blog">Blog</span></a>
+        <a href="index.html#faq" class="nav-link"><span data-i18n="nav.faq">FAQ</span></a>
+        <a href="contact.html" class="nav-link"><span data-i18n="nav.contact">Contact</span></a>
+        <div class="mobile-menu-actions">
+          <a href="submit-claim.html" class="btn btn-primary w-full" style="justify-content:center"><span data-i18n="nav.submit">Submit Claim</span></a>
+          <a href="track-claim.html" class="btn btn-outline w-full" style="justify-content:center"><span data-i18n="nav.track">Track Claim</span></a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HEADER -->
+  <section class="how-it-works-header-section" style="padding:8rem 0 4rem;text-align:center;position:relative;overflow:hidden;">
+    <div class="how-it-works-header-bg"></div>
+    <div class="how-it-works-header-overlay"></div>
+    <div class="container" style="position:relative;z-index:2;">
+      <div class="animate-fade-up" style="max-width:40rem;margin:0 auto;">
+        <span style="display:inline-block;background:rgba(255,255,255,0.12);color:#fff;font-size:0.8rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;padding:0.35rem 1rem;border-radius:9999px;margin-bottom:1.25rem;">Simple. Transparent. Managed.</span>
+        <h1 style="font-size:clamp(2.25rem,5vw,3.5rem);font-weight:800;color:#fff;margin-bottom:1rem;"><span data-i18n="nav.how" data-reveal-heading data-reveal-images='["assets/images/sections/how-it-works-header-bg.jpg"]'>How It Works</span></h1>
+        <p style="font-size:1.1rem;color:rgba(255,255,255,0.85);line-height:1.7;">A structured six-step process. From submission to funds arriving, our specialists handle every interaction on your behalf.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- DETAILED STEPS -->
+  <section class="section">
+    <div class="container">
+      <div style="max-width:72rem;margin:0 auto;">
+        <div id="steps-detail"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRUST INDICATORS -->
+  <section class="section section-muted">
+    <div class="container">
+      <div class="section-header" data-animate>
+        <h2 class="section-title">Common Questions</h2>
+        <p class="section-desc">Answers our clients most frequently ask before submitting their first claim</p>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr;gap:1rem;max-width:64rem;margin:0 auto;">
+        <div class="faq-mini" data-animate>
+          <h4>Do I need to do anything after submitting my claim?</h4>
+          <p>In most cases, no. Once you have submitted your claim and uploaded your supporting documentation, CASH REFUND manages everything on your behalf. We handle all correspondence with merchants, carriers, and tax authorities. We will contact you if additional information is required.</p>
+        </div>
+        <div class="faq-mini" data-animate>
+          <h4>How long does the process take?</h4>
+          <p>Timeline varies by claim type. Simple e-commerce disputes are typically resolved within 7&ndash;14 days. Airline compensation claims take 15&ndash;30 days on average. VAT and tax refund claims can take 4&ndash;12 weeks depending on the relevant authority. You will receive progress updates at each stage via your tracking dashboard and email.</p>
+        </div>
+        <div class="faq-mini" data-animate>
+          <h4>What happens if my claim is rejected?</h4>
+          <p>If an initial claim is rejected, our specialists review the grounds for rejection and determine whether an appeal is viable. In many cases, rejections result from procedural or documentary deficiencies that can be addressed. We will advise you on your options and, where warranted, manage the appeals process at no additional cost.</p>
+        </div>
+        <div class="faq-mini" data-animate>
+          <h4>When and how do I pay your fee?</h4>
+          <p>Our fee is deducted from the recovered amount at the point of disbursement. You pay nothing upfront and nothing if we are unsuccessful. The fee percentage is confirmed in writing before your claim is submitted and varies by service type — please refer to our pricing page for full details.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="section start-claim-cta-section" style="text-align:center;position:relative;overflow:hidden;">
+    <div class="start-claim-cta-bg"></div>
+    <div class="start-claim-cta-overlay"></div>
+    <div class="container" data-animate style="position:relative;z-index:2;">
+      <h2 class="section-title" style="color:#fff;"><span data-i18n="btn.start.claim">Start Your Claim in Under 15 Minutes</span></h2>
+      <p class="section-desc" style="margin-bottom:2rem;color:rgba(255,255,255,0.85);">Our guided process makes it easy to get your case started today.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:1rem;justify-content:center;">
+        <a href="submit-claim.html" class="btn btn-primary btn-lg"><span data-i18n="btn.submit.claim">Submit Your Claim</span></a>
+        <a href="services.html" class="btn btn-outline btn-lg" style="border-color:rgba(255,255,255,0.4);color:#fff;">View Services</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <p>&copy; 2026 CASH REFUND. All rights reserved.</p>
+        <div class="footer-legal">
+          <a href="privacy.html"><span data-i18n="footer.privacy">Privacy Policy</span></a>
+          <a href="terms.html"><span data-i18n="footer.terms">Terms &amp; Conditions</span></a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../shared/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const ARROW = `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>`;
+    const CHECK = `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+
+    const steps = [
+      {
+        num:'01', tag:'Submission', title:'Submit Your Claim Information',
+        time:'Approximately 5 minutes',
+        desc:'Complete our structured online form, selecting your refund type and providing the core details of your case — no unnecessary fields.',
+        details:['Merchant or service provider name','Order reference and purchase date/amount','Reason for refund claim'],
+        visual: `<div class="hiw-visual-box">
+          <div class="hiw-visual-label">Claim Submission Form</div>
+          <div class="hiw-stat-row"><span class="hiw-stat-label">Claim Type</span><span class="hiw-stat-value" style="color:var(--secondary);">Airline Refund</span></div>
+          <div class="hiw-stat-row"><span class="hiw-stat-label">Amount</span><span class="hiw-stat-value">£489.00</span></div>
+          <div class="hiw-stat-row"><span class="hiw-stat-label">Merchant</span><span class="hiw-stat-value">British Airways</span></div>
+          <div class="hiw-stat-row"><span class="hiw-stat-label">Reason</span><span class="hiw-stat-value">Flight Cancelled</span></div>
+          <div style="margin-top:0.5rem;"><div style="background:linear-gradient(135deg,var(--secondary),var(--accent));color:white;font-size:0.8rem;font-weight:600;padding:0.625rem 1rem;border-radius:var(--radius);text-align:center;">Submit Claim &rsaquo;</div></div>
+        </div>`,
+        reverse: false
+      },
+      {
+        num:'02', tag:'Documentation', title:'Upload Supporting Documentation',
+        time:'Approximately 10 minutes',
+        desc:'Upload the documents that substantiate your claim through our secure upload system. We provide a clear checklist for your specific claim type.',
+        details:['Proof of purchase (receipt, invoice, or booking)','Correspondence with the merchant or carrier','Bank or card statement showing the transaction'],
+        visual: `<div class="hiw-visual-box">
+          <div class="hiw-visual-label">Document Upload Checklist</div>
+          ${[['Booking confirmation','done'],['Bank statement','done'],['Cancellation email','done'],['Passport copy','active'],['Additional evidence','pending']].map(([label, state]) =>
+            `<div class="timeline-mini-item"><div class="timeline-mini-dot dot-${state}"></div><span style="font-size:0.82rem;">${label}</span>${state==='done' ? `<span style="margin-left:auto;color:var(--success);font-size:0.75rem;font-weight:600;">Uploaded</span>` : state==='active' ? `<span style="margin-left:auto;color:var(--secondary);font-size:0.75rem;font-weight:600;">In Progress</span>` : `<span style="margin-left:auto;color:var(--muted-foreground);font-size:0.75rem;">Pending</span>`}</div>`
+          ).join('')}
+        </div>`,
+        reverse: true
+      },
+      {
+        num:'03', tag:'Verification', title:'Claim Review and Verification',
+        time:'Typically 1&ndash;2 business days',
+        desc:'A qualified specialist is assigned to your case and reviews all submitted information, confirming your claim is complete before proceeding.',
+        details:['Document authenticity and completeness check','Cross-referencing details against evidence','Assignment of a dedicated case specialist'],
+        visual: `<div class="hiw-visual-box">
+          <div class="hiw-visual-label">Verification Status</div>
+          <div class="hiw-stat-row"><span class="hiw-stat-label">Documents Reviewed</span><span class="hiw-stat-value" style="color:var(--success);">4 / 4</span></div>
+          <div class="hiw-stat-row"><span class="hiw-stat-label">Assigned Specialist</span><span class="hiw-stat-value">Sarah Johnson</span></div>
+          <div class="hiw-stat-row"><span class="hiw-stat-label">Verification Status</span><span class="hiw-stat-value" style="color:var(--success);">Verified</span></div>
+          <div class="hiw-stat-row"><span class="hiw-stat-label">Completed</span><span class="hiw-stat-value">2026-06-02</span></div>
+        </div>`,
+        reverse: false
+      },
+      {
+        num:'04', tag:'Assessment', title:'Refund Eligibility Assessment',
+        time:'Typically 2&ndash;3 business days',
+        desc:'Your specialist applies the relevant consumer protection legislation and merchant policies to determine the maximum recoverable amount.',
+        details:['Application of relevant regulatory framework','Analysis of merchant or carrier liability','Calculation of maximum eligible amount'],
+        visual: `<div class="hiw-visual-box">
+          <div class="hiw-visual-label">Eligibility Assessment Report</div>
+          <div class="hiw-stat-row"><span class="hiw-stat-label">Legal Basis</span><span class="hiw-stat-value" style="color:var(--secondary);">EU Reg 261/2004</span></div>
+          <div class="hiw-stat-row"><span class="hiw-stat-label">Eligible Amount</span><span class="hiw-stat-value" style="color:var(--success);">£600.00</span></div>
+          <div class="hiw-stat-row"><span class="hiw-stat-label">Claim Strength</span><span class="hiw-stat-value" style="color:var(--success);">High</span></div>
+          <div class="hiw-stat-row"><span class="hiw-stat-label">Recommended Action</span><span class="hiw-stat-value">Proceed to Submission</span></div>
+        </div>`,
+        reverse: true
+      },
+      {
+        num:'05', tag:'Processing', title:'Processing and Active Tracking',
+        time:'3 to 30 days depending on claim type',
+        desc:'We submit your claim directly to the responsible party and manage all correspondence, escalating where required. Your portal updates in real time.',
+        details:['Formal claim submission on your behalf','Management of all merchant/authority correspondence','Real-time tracking dashboard at every milestone'],
+        visual: `<div class="hiw-visual-box">
+          <div class="hiw-visual-label">Live Claim Tracking</div>
+          ${[['Submitted to Airline','done'],['Acknowledgement Received','done'],['Investigation Opened','done'],['Response Received','active'],['Resolution Pending','pending']].map(([label, state]) =>
+            `<div class="timeline-mini-item"><div class="timeline-mini-dot dot-${state}"></div><span style="font-size:0.82rem;">${label}</span></div>`
+          ).join('')}
+        </div>`,
+        reverse: false
+      },
+      {
+        num:'06', tag:'Recovery', title:'Refund Recovery and Completion',
+        time:'1&ndash;3 business days from approval',
+        desc:'Once confirmed, we coordinate final disbursement to your account, issue a formal confirmation, and deduct our success fee from the recovered amount.',
+        details:['Refund disbursed to your original payment method','Formal refund confirmation certificate issued','Case archived in your client portal'],
+        visual: `<div class="hiw-visual-box">
+          <div class="hiw-visual-label">Refund Settlement</div>
+          <div class="hiw-stat-row"><span class="hiw-stat-label">Approved Amount</span><span class="hiw-stat-value" style="color:var(--success);">£600.00</span></div>
+          <div class="hiw-stat-row"><span class="hiw-stat-label">CASH REFUND Fee (15%)</span><span class="hiw-stat-value">£90.00</span></div>
+          <div class="hiw-stat-row" style="border:2px solid var(--success);"><span class="hiw-stat-label" style="font-weight:700;">Your Net Recovery</span><span class="hiw-stat-value" style="color:var(--success);font-size:1rem;">£510.00</span></div>
+          <div style="background:linear-gradient(135deg,var(--success),#34d399);color:white;font-size:0.8rem;font-weight:700;padding:0.625rem 1rem;border-radius:var(--radius);text-align:center;margin-top:0.25rem;">Transferred to Your Account</div>
+        </div>`,
+        reverse: true
+      },
+    ];
+
+    const container = document.getElementById('steps-detail');
+    steps.forEach((s, i) => {
+      const detailsHtml = s.details.map(d => `<div class="hiw-detail">${ARROW} ${d}</div>`).join('');
+      const el = document.createElement('div');
+      el.className = `hiw-step${s.reverse ? ' reverse' : ''}`;
+      el.setAttribute('data-animate','');
+      el.innerHTML = `
+        <div class="hiw-step-content">
+          <div class="hiw-step-num">${s.num}</div>
+          <div class="hiw-step-tag">${s.tag}</div>
+          <h2 class="hiw-step-title">${s.title}</h2>
+          <p class="hiw-step-desc">${s.desc}</p>
+          ${detailsHtml}
+          <div style="margin-top:1rem;display:inline-flex;align-items:center;gap:0.4rem;background:rgba(37,99,235,0.08);color:var(--secondary);font-size:0.78rem;font-weight:600;padding:0.35rem 0.875rem;border-radius:9999px;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            ${s.time}
+          </div>
+        </div>
+        <div class="hiw-step-visual">${s.visual}</div>`;
+      container.appendChild(el);
+    });
+
+    AnimateOnScroll.init();
+  });
+  </script>
+  <script src="../shared/i18n.js"></script>
+</body>
+</html>

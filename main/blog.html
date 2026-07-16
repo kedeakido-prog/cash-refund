@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blog &amp; Resources &mdash; CASH REFUND</title>
+  <meta name="description" content="Expert guides, industry insights, and practical resources on refund recovery, VAT claims, chargeback rights, and consumer protection." />
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    .blog-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2.25rem;
+    }
+    @media (min-width: 768px) { .blog-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1024px) { .blog-grid { grid-template-columns: repeat(3, 1fr); } }
+    .blog-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: box-shadow 0.25s, transform 0.25s;
+    }
+    .blog-card:hover { box-shadow: 0 8px 28px rgba(0,0,0,0.1); transform: translateY(-3px); }
+    .blog-card-header {
+      padding: 1.75rem 1.75rem 0;
+    }
+    .blog-category {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 0.2rem 0.65rem;
+      border-radius: 9999px;
+      margin-bottom: 0.875rem;
+    }
+    .blog-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1.35;
+      margin-bottom: 0.75rem;
+    }
+    .blog-excerpt {
+      font-size: 0.855rem;
+      color: var(--muted-foreground);
+      line-height: 1.7;
+    }
+    .blog-card-footer {
+      padding: 1.25rem 1.75rem 1.5rem;
+      margin-top: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--border);
+      margin-top: 1.25rem;
+    }
+    .blog-meta {
+      font-size: 0.75rem;
+      color: var(--muted-foreground);
+    }
+    .blog-read-time {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--secondary);
+    }
+    .blog-card-featured {
+      grid-column: 1 / -1;
+    }
+    .featured-blog-inner {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+    @media (min-width: 768px) {
+      .featured-blog-inner { grid-template-columns: 1fr 1fr; }
+    }
+    .featured-blog-visual {
+      background-image: linear-gradient(135deg, rgba(11,19,135,0.72), rgba(3,5,38,0.82)), url('assets/images/sections/blog-featured-bg.jpg');
+      background-size: cover;
+      background-position: center;
+      min-height: 14rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .featured-blog-content {
+      padding: 2.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .newsletter-box {
+      background-image: linear-gradient(135deg, rgba(11,19,135,0.82), rgba(3,5,38,0.88)), url('assets/images/sections/blog-stay-informed-bg.jpg');
+      background-size: cover;
+      background-position: center;
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: var(--radius);
+      padding: 3rem 2rem;
+      text-align: center;
+      max-width: 40rem;
+      margin: 0 auto;
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="container">
+      <div class="nav-inner">
+        <a href="index.html" class="nav-logo"><div class="nav-logo-icon"><img src="assets/images/brand/logo-icon.png" alt="Cash Refund logo"></div><span class="nav-logo-text">CASH REFUND</span></a>
+        <div class="nav-links">
+          <a href="index.html" class="nav-link"><span data-i18n="nav.home">Home</span></a>
+          <a href="about.html" class="nav-link"><span data-i18n="nav.about">About Us</span></a>
+          <a href="services.html" class="nav-link"><span data-i18n="nav.services">Services</span></a>
+          <a href="how-it-works.html" class="nav-link"><span data-i18n="nav.how">How It Works</span></a>
+          <a href="pricing.html" class="nav-link"><span data-i18n="nav.pricing">Pricing</span></a>
+          <a href="blog.html" class="nav-link"><span data-i18n="nav.blog">Blog</span></a>
+          <a href="index.html#faq" class="nav-link"><span data-i18n="nav.faq">FAQ</span></a>
+          <a href="contact.html" class="nav-link"><span data-i18n="nav.contact">Contact</span></a>
+        </div>
+        <div class="nav-actions">
+          <button class="theme-toggle" aria-label="Toggle theme"><span class="theme-toggle-icon"></span></button>
+          <div class="nav-cta">
+            <a href="submit-claim.html" class="btn btn-primary btn-sm"><span data-i18n="nav.submit">Submit Claim</span></a>
+            <a href="track-claim.html" class="btn btn-outline btn-sm"><span data-i18n="nav.track">Track Claim</span></a>
+          </div>
+          <button class="hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+        </div>
+      </div>
+      <div class="mobile-menu" id="mobile-menu">
+        <a href="index.html" class="nav-link"><span data-i18n="nav.home">Home</span></a>
+        <a href="about.html" class="nav-link"><span data-i18n="nav.about">About Us</span></a>
+        <a href="services.html" class="nav-link"><span data-i18n="nav.services">Services</span></a>
+        <a href="how-it-works.html" class="nav-link"><span data-i18n="nav.how">How It Works</span></a>
+        <a href="pricing.html" class="nav-link"><span data-i18n="nav.pricing">Pricing</span></a>
+        <a href="blog.html" class="nav-link"><span data-i18n="nav.blog">Blog</span></a>
+        <a href="index.html#faq" class="nav-link"><span data-i18n="nav.faq">FAQ</span></a>
+        <a href="contact.html" class="nav-link"><span data-i18n="nav.contact">Contact</span></a>
+        <div class="mobile-menu-actions">
+          <a href="submit-claim.html" class="btn btn-primary w-full" style="justify-content:center"><span data-i18n="nav.submit">Submit Claim</span></a>
+          <a href="track-claim.html" class="btn btn-outline w-full" style="justify-content:center"><span data-i18n="nav.track">Track Claim</span></a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HEADER -->
+  <section class="blog-header-section" style="padding:8rem 0 4rem;text-align:center;position:relative;overflow:hidden;">
+    <div class="blog-header-bg"></div>
+    <div class="blog-header-overlay"></div>
+    <div class="container" style="position:relative;z-index:2;">
+      <div class="animate-fade-up" style="max-width:40rem;margin:0 auto;">
+        <span style="display:inline-block;background:rgba(255,255,255,0.12);color:#fff;font-size:0.8rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;padding:0.35rem 1rem;border-radius:9999px;margin-bottom:1.25rem;">Expert Insights &amp; Guides</span>
+        <h1 style="font-size:clamp(2.25rem,5vw,3.5rem);font-weight:800;color:#fff;margin-bottom:1rem;"><span data-i18n="nav.blog" data-reveal-heading data-reveal-images='["assets/images/sections/blog-bg.jpg"]'>Blog &amp; Resources</span></h1>
+        <p style="font-size:1.1rem;color:rgba(255,255,255,0.85);line-height:1.7;">Practical guidance on refund recovery, consumer rights, and financial dispute resolution.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- BLOG CONTENT -->
+  <section class="section blog-grid-section">
+    <div class="container">
+      <div class="blog-grid" id="blog-grid"></div>
+    </div>
+  </section>
+
+  <!-- NEWSLETTER -->
+  <section class="section section-muted">
+    <div class="container">
+      <div class="newsletter-box" data-animate>
+        <h2 style="font-size:1.5rem;font-weight:800;color:#fff;margin-bottom:0.75rem;">Stay Informed</h2>
+        <p style="color:rgba(255,255,255,0.85);font-size:0.9rem;margin-bottom:1.5rem;line-height:1.7;">Monthly refund recovery tips and industry updates. No spam.</p>
+        <div style="display:flex;gap:0.5rem;max-width:26rem;margin:0 auto;">
+          <input type="email" id="newsletter-email" placeholder="your@email.com" class="form-input" />
+          <button class="btn btn-primary" id="newsletter-btn" style="white-space:nowrap;"><span data-i18n="btn.subscribe">Subscribe</span></button>
+        </div>
+        <p id="newsletter-msg" style="font-size:0.8rem;margin-top:0.75rem;min-height:1.2rem;"></p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <p>&copy; 2026 CASH REFUND. All rights reserved.</p>
+        <div class="footer-legal">
+          <a href="privacy.html"><span data-i18n="footer.privacy">Privacy Policy</span></a>
+          <a href="terms.html"><span data-i18n="footer.terms">Terms &amp; Conditions</span></a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../shared/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const catColors = {
+      'Refund Guides':   { bg:'rgba(37,99,235,0.1)',   color:'#2563eb' },
+      'Tax Recovery':    { bg:'rgba(139,92,246,0.1)',  color:'#7c3aed' },
+      'VAT Insights':    { bg:'rgba(6,182,212,0.1)',   color:'#0891b2' },
+      'E-Commerce':      { bg:'rgba(249,115,22,0.1)',  color:'#ea580c' },
+      'Travel Refunds':  { bg:'rgba(16,185,129,0.1)',  color:'#059669' },
+      'Consumer Rights': { bg:'rgba(239,68,68,0.1)',   color:'#dc2626' },
+    };
+
+    const posts = [
+      {
+        cat:'Refund Guides', featured:true,
+        title:'The Complete Guide to Recovering Refunds: Everything You Need to Know in 2026',
+        excerpt:'A step-by-step guide covering all major refund categories, required documentation, and how to maximise your recovery — from airline compensation to VAT reclaims.',
+        date:'3 June 2026', readTime:'12 min read', author:'Sarah Johnson'
+      },
+      {
+        cat:'Tax Recovery',
+        title:'How to Identify and Claim Overpaid PAYE Tax',
+        excerpt:'Millions of employees overpay income tax each year. This guide explains how to identify whether you are owed a refund and how to reclaim it efficiently.',
+        date:'28 May 2026', readTime:'8 min read', author:'Michael Chen'
+      },
+      {
+        cat:'VAT Insights',
+        title:'EU VAT Refund Claims for UK Businesses: What Changed After Brexit',
+        excerpt:'The route to recovering VAT paid in EU member states changed significantly post-Brexit. We explain the current process, deadlines, and eligibility.',
+        date:'21 May 2026', readTime:'9 min read', author:'Emma Wilson'
+      },
+      {
+        cat:'E-Commerce',
+        title:'Amazon, eBay, and Etsy: How to Win a Refund Dispute on Each Platform',
+        excerpt:'Each major e-commerce platform has its own dispute system and timelines. A platform-by-platform breakdown of how to submit and win your claim.',
+        date:'14 May 2026', readTime:'10 min read', author:'Sarah Johnson'
+      },
+      {
+        cat:'Travel Refunds',
+        title:'Flight Cancellation Compensation: What Airlines Must Pay',
+        excerpt:'Under EU261/2004 and equivalent legislation, passengers are entitled to compensation for cancelled or delayed flights. What you\'re owed and how to claim it.',
+        date:'7 May 2026', readTime:'7 min read', author:'Michael Chen'
+      },
+      {
+        cat:'Consumer Rights',
+        title:'Your Chargeback Rights: When to Raise a Dispute With Your Bank',
+        excerpt:'A chargeback is one of the most powerful consumer protection tools available. When it applies and how to prepare a strong submission.',
+        date:'30 Apr 2026', readTime:'8 min read', author:'Emma Wilson'
+      },
+    ];
+
+    function renderPosts() {
+      const grid = document.getElementById('blog-grid');
+      grid.innerHTML = posts.map((p, i) => {
+        const col = catColors[p.cat] || { bg:'rgba(37,99,235,0.1)', color:'var(--secondary)' };
+        if (p.featured && i === 0) {
+          return `<div class="blog-card blog-card-featured" data-animate>
+            <div class="featured-blog-inner">
+              <div class="featured-blog-visual">
+                <div style="text-align:center;color:white;">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom:1rem;opacity:0.9;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                  <p style="font-weight:700;font-size:1.1rem;opacity:0.95;">Featured Resource</p>
+                </div>
+              </div>
+              <div class="featured-blog-content">
+                <span class="blog-category" style="background:${col.bg};color:${col.color};">${p.cat}</span>
+                <h2 style="font-size:1.25rem;font-weight:800;color:var(--primary);line-height:1.3;margin-bottom:0.875rem;">${p.title}</h2>
+                <p style="color:var(--muted-foreground);font-size:0.875rem;line-height:1.7;margin-bottom:1.25rem;">${p.excerpt}</p>
+                <div style="display:flex;align-items:center;justify-content:space-between;">
+                  <span style="font-size:0.75rem;color:var(--muted-foreground);">${p.author} &bull; ${p.date}</span>
+                  <span style="font-size:0.75rem;font-weight:600;color:var(--secondary);">${p.readTime}</span>
+                </div>
+              </div>
+            </div>
+          </div>`;
+        }
+        return `<div class="blog-card" data-animate style="transition-delay:${(i % 3) * 0.06}s;">
+          <div class="blog-card-header">
+            <span class="blog-category" style="background:${col.bg};color:${col.color};">${p.cat}</span>
+            <h3 class="blog-title">${p.title}</h3>
+            <p class="blog-excerpt">${p.excerpt}</p>
+          </div>
+          <div class="blog-card-footer">
+            <div>
+              <div class="blog-meta" style="font-weight:600;color:var(--foreground);">${p.author}</div>
+              <div class="blog-meta">${p.date}</div>
+            </div>
+            <span class="blog-read-time">${p.readTime}</span>
+          </div>
+        </div>`;
+      }).join('');
+      AnimateOnScroll.init();
+    }
+
+    renderPosts();
+
+    document.getElementById('newsletter-btn').addEventListener('click', () => {
+      const email = document.getElementById('newsletter-email').value.trim();
+      const msg = document.getElementById('newsletter-msg');
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        msg.textContent = I18n.t('valid.email');
+        msg.style.color = '#ef4444';
+        return;
+      }
+      msg.textContent = typeof I18n !== 'undefined' ? I18n.t('toast.subscribed') + ' Welcome aboard.' : 'You have been subscribed successfully. Welcome aboard.';
+      msg.style.color = 'var(--success)';
+      document.getElementById('newsletter-email').value = '';
+      Toast.success(I18n.t('toast.subscribed'));
+    });
+
+    AnimateOnScroll.init();
+  });
+  </script>
+  <script src="../shared/i18n.js"></script>
+</body>
+</html>

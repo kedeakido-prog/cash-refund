@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Claims — CASH REFUND Admin</title>
+  <link rel="stylesheet" href="css/admin.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9000;display:flex;align-items:center;justify-content:center;padding:1rem;opacity:0;pointer-events:none;transition:opacity .2s;}
+    .modal-overlay.open{opacity:1;pointer-events:auto;}
+    .modal-box{background:var(--card);border-radius:var(--radius);box-shadow:0 20px 60px rgba(0,0,0,.2);width:100%;max-width:32rem;max-height:90vh;overflow-y:auto;transform:translateY(16px) scale(.97);transition:transform .2s;}
+    .modal-overlay.open .modal-box{transform:none;}
+    .modal-header{padding:1.25rem 1.5rem;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+    .modal-title{font-size:1.05rem;font-weight:700;color:var(--primary);}
+    .modal-close{background:none;border:none;cursor:pointer;color:var(--muted-foreground);width:1.75rem;height:1.75rem;display:flex;align-items:center;justify-content:center;border-radius:var(--radius);}
+    .modal-close:hover{background:var(--muted);}
+    .modal-body{padding:1.5rem;}
+    .modal-actions{padding:1rem 1.5rem;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:.75rem;}
+    .detail-row{display:flex;justify-content:space-between;align-items:flex-start;padding:.5rem 0;border-bottom:1px solid rgba(226,232,240,.5);font-size:.875rem;}
+    .detail-row:last-child{border:none;}
+    .detail-key{color:var(--muted-foreground);min-width:8rem;}
+    .detail-val{font-weight:600;text-align:right;}
+    .note-item{display:flex;gap:.5rem;padding:.5rem;background:var(--muted);border-radius:var(--radius);margin-bottom:.5rem;font-size:.83rem;}
+    .timeline-item{display:flex;gap:.75rem;margin-bottom:.875rem;}
+    .tl-dot{width:.75rem;height:.75rem;border-radius:50%;margin-top:.25rem;flex-shrink:0;}
+    .tl-content{flex:1;}
+    .tl-title{font-size:.84rem;font-weight:600;color:var(--primary);}
+    .tl-time{font-size:.75rem;color:var(--muted-foreground);}
+    .search-wrap{position:relative;}
+    .search-wrap input{padding-left:2.25rem;}
+    .search-wrap .search-icon{position:absolute;left:.75rem;top:50%;transform:translateY(-50%);color:var(--muted-foreground);}
+    .filter-bar{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;}
+    .filter-btn{padding:.35rem .875rem;border-radius:9999px;font-size:.78rem;font-weight:600;border:1.5px solid var(--border);background:var(--card);color:var(--muted-foreground);cursor:pointer;transition:all .15s;}
+    .filter-btn.active,.filter-btn:hover{background:var(--secondary);color:#fff;border-color:var(--secondary);}
+  </style>
+</head>
+<body>
+<div class="admin-layout">
+  <div id="sidebar-container"></div>
+  <div class="admin-main">
+    <div id="topbar-container"></div>
+    <main class="page-content">
+      <div class="page-header fade-in" style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem;">
+        <div><h1 class="page-title">Claims Management</h1><p class="page-desc">View, update and manage all refund claims</p></div>
+        <div style="display:flex;gap:.5rem;">
+          <button class="btn btn-outline btn-sm" onclick="exportClaims()">
+            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline;vertical-align:middle;margin-right:4px;"><polyline points="8 17 12 21 16 17"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.88 18.09A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.29"/></svg>Export
+          </button>
+          <button class="btn btn-primary btn-sm" onclick="openNewClaim()">+ New Claim</button>
+        </div>
+      </div>
+
+      <!-- Filters -->
+      <div class="card fade-in" style="margin-bottom:1rem;">
+        <div class="card-body" style="padding:1rem;">
+          <div style="display:flex;gap:1rem;flex-wrap:wrap;align-items:center;">
+            <div class="search-wrap" style="flex:1;min-width:200px;">
+              <span class="search-icon"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+              <input class="form-input" id="claims-search" placeholder="Search by ID, customer, merchant..." oninput="filterClaims()" />
+            </div>
+            <select class="form-select" id="claims-status-filter" onchange="filterClaims()" style="width:auto;min-width:130px;">
+              <option value="">All Statuses</option>
+              <option value="submitted">Submitted</option>
+              <option value="verified">Verified</option>
+              <option value="investigating">Investigating</option>
+              <option value="negotiating">Negotiating</option>
+              <option value="approved">Approved</option>
+              <option value="paid">Paid</option>
+              <option value="rejected">Rejected</option>
+            </select>
+            <select class="form-select" id="claims-type-filter" onchange="filterClaims()" style="width:auto;min-width:160px;">
+              <option value="">All Types</option>
+              <option value="shipment_delay">Shipment Delay</option>
+              <option value="lost_package">Lost Package</option>
+              <option value="return_refund">Return Refund</option>
+            </select>
+            <button class="btn btn-ghost btn-sm" onclick="resetClaimsFilters()">Reset</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Claims Table -->
+      <div class="card fade-in">
+        <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;">
+          <div class="card-title">All Claims</div>
+          <div id="claims-count" style="font-size:.78rem;color:var(--muted-foreground);"></div>
+        </div>
+        <div class="table-wrapper"><table id="claims-table"></table></div>
+        <div id="claims-pagination" style="padding:1rem 1.5rem;border-top:1px solid var(--border);"></div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- VIEW CLAIM MODAL -->
+<div class="modal-overlay" id="view-modal">
+  <div class="modal-box" style="max-width:40rem;">
+    <div class="modal-header">
+      <span class="modal-title" id="view-modal-title">Claim Details</span>
+      <button class="modal-close" onclick="Modal.close('view-modal')"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body" id="view-modal-body"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="Modal.close('view-modal')">Close</button>
+      <button class="btn btn-outline" id="view-pdf-btn">
+        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline;vertical-align:middle;margin-right:4px;"><polyline points="8 17 12 21 16 17"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.88 18.09A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.29"/></svg>Export PDF
+      </button>
+      <button class="btn btn-primary" id="view-update-btn">Update Status</button>
+    </div>
+  </div>
+</div>
+
+<!-- UPDATE STATUS MODAL -->
+<div class="modal-overlay" id="update-modal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span class="modal-title">Update Claim Status</span>
+      <button class="modal-close" onclick="Modal.close('update-modal')"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="update-claim-id" />
+      <div class="form-group">
+        <label class="form-label">New Status</label>
+        <select class="form-select" id="update-status">
+          <option value="submitted">Submitted</option>
+          <option value="verified">Verified</option>
+          <option value="investigating">Investigating</option>
+          <option value="negotiating">Negotiating</option>
+          <option value="approved">Approved</option>
+          <option value="paid">Paid</option>
+          <option value="rejected">Rejected</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Progress (0–100)</label>
+        <input class="form-input" type="number" id="update-progress" min="0" max="100" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Add Note</label>
+        <textarea class="form-textarea" id="update-note" rows="3" placeholder="Optional case note..."></textarea>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="Modal.close('update-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveStatusUpdate()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- NEW CLAIM MODAL -->
+<div class="modal-overlay" id="new-claim-modal">
+  <div class="modal-box" style="max-width:36rem;">
+    <div class="modal-header">
+      <span class="modal-title">Add New Claim</span>
+      <button class="modal-close" onclick="Modal.close('new-claim-modal')"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.875rem;">
+        <div class="form-group"><label class="form-label">Customer Name</label><input class="form-input" id="nc-name" placeholder="Full name" /></div>
+        <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="nc-email" type="email" placeholder="email@example.com" /></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.875rem;">
+        <div class="form-group"><label class="form-label">Merchant</label><input class="form-input" id="nc-merchant" placeholder="e.g. Amazon" /></div>
+        <div class="form-group"><label class="form-label">Order Number</label><input class="form-input" id="nc-order" placeholder="ORD-XXXXXXX" /></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.875rem;">
+        <div class="form-group"><label class="form-label">Amount ($)</label><input class="form-input" id="nc-amount" type="number" min="0" step="0.01" placeholder="0.00" /></div>
+        <div class="form-group"><label class="form-label">Type</label>
+          <select class="form-select" id="nc-type">
+            <option value="shipment_delay">Shipment Delay</option>
+            <option value="lost_package">Lost Package</option>
+            <option value="return_refund">Return Refund</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group"><label class="form-label">Description</label><textarea class="form-textarea" id="nc-desc" rows="3" placeholder="Describe the claim..."></textarea></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="Modal.close('new-claim-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveNewClaim()">Create Claim</button>
+    </div>
+  </div>
+</div>
+
+<!-- DELETE CONFIRM MODAL -->
+<div class="modal-overlay" id="delete-modal">
+  <div class="modal-box" style="max-width:26rem;">
+    <div class="modal-header">
+      <span class="modal-title" style="color:var(--destructive);">Delete Claim</span>
+      <button class="modal-close" onclick="Modal.close('delete-modal')"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <p style="color:var(--muted-foreground);font-size:.9rem;">Are you sure you want to delete claim <strong id="delete-claim-id"></strong>? This action cannot be undone.</p>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="Modal.close('delete-modal')">Cancel</button>
+      <button class="btn btn-danger" onclick="confirmDelete()">Delete Permanently</button>
+    </div>
+  </div>
+</div>
+
+<script src="../shared/data.js"></script>
+<script src="../shared/i18n.js"></script>
+<script src="js/admin.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  if (!checkAdminAuth()) return;
+  document.getElementById('sidebar-container').innerHTML = renderSidebar('admin-claims.html');
+  document.getElementById('topbar-container').innerHTML  = renderTopbar('Claims');
+  Sidebar.init();
+  if (typeof I18n !== "undefined") I18n.translatePage(I18n.currentLang());
+  renderClaimsTable(mockClaims);
+});
+
+let filteredClaims = [...mockClaims];
+let pendingDeleteId = null;
+let currentClaimData = null;
+
+const STATUS_LABELS = { submitted:'Submitted', verified:'Verified', investigating:'Investigating', negotiating:'Negotiating', approved:'Approved', paid:'Paid', rejected:'Rejected' };
+const TYPE_LABELS   = { shipment_delay:'Shipment Delay', lost_package:'Lost Package', return_refund:'Return Refund', ecommerce:'E-Commerce', vat:'VAT Refund', travel:'Travel', chargeback:'Chargeback', consumer:'Consumer' };
+
+// ── Filter ────────────────────────────────────────────────────────
+window.filterClaims = function() {
+  const q  = (document.getElementById('claims-search').value||'').toLowerCase();
+  const st = document.getElementById('claims-status-filter').value;
+  const tp = document.getElementById('claims-type-filter').value;
+  filteredClaims = mockClaims.filter(c => {
+    const matchQ  = !q || c.claimId.toLowerCase().includes(q) || (c.customerName||'').toLowerCase().includes(q) || (c.merchant||'').toLowerCase().includes(q);
+    const matchSt = !st || c.status === st;
+    const matchTp = !tp || c.type === tp;
+    return matchQ && matchSt && matchTp;
+  });
+  renderClaimsTable(filteredClaims);
+};
+
+window.resetClaimsFilters = function() {
+  document.getElementById('claims-search').value = '';
+  document.getElementById('claims-status-filter').value = '';
+  document.getElementById('claims-type-filter').value = '';
+  filteredClaims = [...mockClaims];
+  renderClaimsTable(filteredClaims);
+};
+
+// ── Render table ──────────────────────────────────────────────────
+function renderClaimsTable(claims) {
+  document.getElementById('claims-count').textContent = `${claims.length} claims`;
+  const eyeSVG   = `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
+  const editSVG  = `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>`;
+  const trashSVG = `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>`;
+  document.getElementById('claims-table').innerHTML = `
+    <thead><tr>
+      <th data-i18n="tbl.id">Claim ID</th><th data-i18n="tbl.customer">Customer</th><th data-i18n="tbl.merchant">Merchant</th><th data-i18n="tbl.type">Type</th>
+      <th data-i18n="tbl.amount">Amount</th><th data-i18n="tbl.status">Status</th><th>Progress</th><th data-i18n="tbl.date">Date</th><th data-i18n="tbl.actions">Actions</th>
+    </tr></thead>
+    <tbody>
+      ${claims.length === 0 ? '<tr><td colspan="9" style="text-align:center;padding:2rem;color:var(--muted-foreground);">No claims match your filters</td></tr>' :
+      claims.map(c => `
+        <tr>
+          <td><span style="font-family:monospace;font-size:.78rem;font-weight:700;color:var(--secondary);">${c.claimId}</span></td>
+          <td style="font-weight:500;">${c.customerName||'Customer #'+c.customerId}</td>
+          <td style="color:var(--muted-foreground);">${c.merchant}</td>
+          <td style="font-size:.75rem;">${TYPE_LABELS[c.type]||c.type}</td>
+          <td style="font-weight:700;">$${c.amount.toFixed(2)}</td>
+          <td><span class="badge badge-${c.status}">${STATUS_LABELS[c.status]||c.status}</span></td>
+          <td>
+            <div style="display:flex;align-items:center;gap:.4rem;min-width:90px;">
+              <div class="progress-bar" style="flex:1;"><div class="progress-fill" style="width:${c.progress}%;"></div></div>
+              <span style="font-size:.7rem;color:var(--muted-foreground);">${c.progress}%</span>
+            </div>
+          </td>
+          <td style="font-size:.78rem;color:var(--muted-foreground);">${new Date(c.submitDate).toLocaleDateString()}</td>
+          <td>
+            <div style="display:flex;gap:.25rem;">
+              <button class="btn btn-ghost btn-sm" title="View" onclick="viewClaim('${c.id}')" style="padding:.25rem .5rem;">${eyeSVG}</button>
+              <button class="btn btn-ghost btn-sm" title="Edit" onclick="openUpdate('${c.id}')" style="padding:.25rem .5rem;">${editSVG}</button>
+              <button class="btn btn-ghost btn-sm" title="Delete" onclick="openDelete('${c.id}')" style="padding:.25rem .5rem;color:var(--destructive);">${trashSVG}</button>
+            </div>
+          </td>
+        </tr>`).join('')}
+    </tbody>`;
+}
+
+// ── View Claim ────────────────────────────────────────────────────
+window.viewClaim = function(id) {
+  const c = mockClaims.find(x => x.id === id);
+  if (!c) return;
+  currentClaimData = c;
+  document.getElementById('view-modal-title').textContent = `Claim ${c.claimId}`;
+  const arrowSVG = `<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21"/></svg>`;
+  document.getElementById('view-modal-body').innerHTML = `
+    <div style="margin-bottom:1rem;">
+      <div class="detail-row"><span class="detail-key">Status</span><span class="detail-val"><span class="badge badge-${c.status}">${STATUS_LABELS[c.status]||c.status}</span></span></div>
+      <div class="detail-row"><span class="detail-key">Claim ID</span><span class="detail-val" style="font-family:monospace;color:var(--secondary);">${c.claimId}</span></div>
+      <div class="detail-row"><span class="detail-key">Customer</span><span class="detail-val">${c.customerName||'Customer #'+c.customerId}</span></div>
+      <div class="detail-row"><span class="detail-key">Email</span><span class="detail-val">${c.customerEmail||'—'}</span></div>
+      <div class="detail-row"><span class="detail-key">Merchant</span><span class="detail-val">${c.merchant}</span></div>
+      <div class="detail-row"><span class="detail-key">Order</span><span class="detail-val">${c.orderNumber}</span></div>
+      <div class="detail-row"><span class="detail-key">Type</span><span class="detail-val">${TYPE_LABELS[c.type]||c.type}</span></div>
+      <div class="detail-row"><span class="detail-key">Amount</span><span class="detail-val" style="color:var(--secondary);font-size:1.05rem;">$${c.amount.toFixed(2)}</span></div>
+      <div class="detail-row"><span class="detail-key">Est. Refund</span><span class="detail-val" style="color:var(--success);">$${c.estimatedRefund.toFixed(2)}</span></div>
+      <div class="detail-row"><span class="detail-key">Progress</span><span class="detail-val">
+        <div style="display:flex;align-items:center;gap:.5rem;"><div class="progress-bar" style="width:8rem;"><div class="progress-fill" style="width:${c.progress}%;"></div></div>${c.progress}%</div>
+      </span></div>
+      <div class="detail-row"><span class="detail-key">Submitted</span><span class="detail-val">${new Date(c.submitDate).toLocaleDateString()}</span></div>
+      ${c.assignedAgent ? `<div class="detail-row"><span class="detail-key">Agent</span><span class="detail-val">${c.assignedAgent}</span></div>` : ''}
+    </div>
+    ${c.description ? `<div class="form-group"><label class="form-label">Description</label><p style="font-size:.875rem;color:var(--muted-foreground);background:var(--muted);padding:.75rem;border-radius:var(--radius);">${c.description}</p></div>` : ''}
+    ${c.notes && c.notes.length ? `
+      <div class="form-group"><label class="form-label">Case Notes</label>
+        ${c.notes.map(n => `<div class="note-item"><span style="flex-shrink:0;color:var(--secondary);">${arrowSVG}</span>${n}</div>`).join('')}
+      </div>` : ''}
+  `;
+  document.getElementById('view-update-btn').onclick = () => { Modal.close('view-modal'); openUpdate(id); };
+  document.getElementById('view-pdf-btn').onclick = () => exportClaimPDF(c);
+  Modal.open('view-modal');
+};
+
+function exportClaimPDF(c) {
+  Toast.success(`Exporting ${c.claimId}...`);
+  setTimeout(() => {
+    const content = `CLAIM REPORT\n\nClaim ID: ${c.claimId}\nCustomer: ${c.customerName||'N/A'}\nMerchant: ${c.merchant}\nAmount: $${c.amount}\nStatus: ${c.status}\nSubmitted: ${c.submitDate}`;
+    const blob = new Blob([content], { type:'text/plain' });
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement('a');
+    a.href = url; a.download = `${c.claimId}.txt`; a.click();
+    URL.revokeObjectURL(url);
+    Toast.success('Claim exported!');
+  }, 800);
+}
+
+// ── Update Status ─────────────────────────────────────────────────
+window.openUpdate = function(id) {
+  const c = mockClaims.find(x => x.id === id);
+  if (!c) return;
+  document.getElementById('update-claim-id').value = id;
+  document.getElementById('update-status').value   = c.status;
+  document.getElementById('update-progress').value = c.progress;
+  document.getElementById('update-note').value      = '';
+  Modal.open('update-modal');
+};
+
+window.saveStatusUpdate = function() {
+  const id  = document.getElementById('update-claim-id').value;
+  const idx = mockClaims.findIndex(x => x.id === id);
+  if (idx === -1) return;
+  const newStatus   = document.getElementById('update-status').value;
+  const newProgress = parseInt(document.getElementById('update-progress').value)||0;
+  const note        = document.getElementById('update-note').value.trim();
+  mockClaims[idx].status   = newStatus;
+  mockClaims[idx].progress = Math.min(100, Math.max(0, newProgress));
+  if (note) {
+    if (!mockClaims[idx].notes) mockClaims[idx].notes = [];
+    mockClaims[idx].notes.push(note);
+  }
+  filteredClaims = [...mockClaims];
+  filterClaims();
+  Modal.close('update-modal');
+  Toast.success(`Claim updated to ${STATUS_LABELS[newStatus]||newStatus}`);
+};
+
+// ── Delete Claim ──────────────────────────────────────────────────
+window.openDelete = function(id) {
+  pendingDeleteId = id;
+  const c = mockClaims.find(x => x.id === id);
+  document.getElementById('delete-claim-id').textContent = c ? c.claimId : id;
+  Modal.open('delete-modal');
+};
+
+window.confirmDelete = function() {
+  const idx = mockClaims.findIndex(x => x.id === pendingDeleteId);
+  if (idx > -1) {
+    mockClaims.splice(idx, 1);
+    filteredClaims = [...mockClaims];
+    filterClaims();
+  }
+  Modal.close('delete-modal');
+  Toast.success('Claim deleted.');
+  pendingDeleteId = null;
+};
+
+// ── New Claim ─────────────────────────────────────────────────────
+window.openNewClaim = function() {
+  ['nc-name','nc-email','nc-merchant','nc-order','nc-amount','nc-desc'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  Modal.open('new-claim-modal');
+};
+
+window.saveNewClaim = function() {
+  const name     = document.getElementById('nc-name').value.trim();
+  const email    = document.getElementById('nc-email').value.trim();
+  const merchant = document.getElementById('nc-merchant').value.trim();
+  const order    = document.getElementById('nc-order').value.trim();
+  const amount   = parseFloat(document.getElementById('nc-amount').value)||0;
+  const type     = document.getElementById('nc-type').value;
+  const desc     = document.getElementById('nc-desc').value.trim();
+  if (!name || !merchant || !amount) { Toast.error('Please fill in required fields.'); return; }
+  const newId = String(mockClaims.length + 1);
+  const claimId = `CR-2026-${String(Math.floor(Math.random()*999999)).padStart(6,'0')}`;
+  mockClaims.unshift({
+    id:newId, claimId, customerId:newId, customerName:name, customerEmail:email,
+    status:'submitted', type, amount, estimatedRefund:amount, merchant,
+    orderNumber:order||'—', purchaseDate:new Date().toISOString().split('T')[0],
+    submitDate:new Date().toISOString().split('T')[0], description:desc,
+    progress:0, notes:['Claim created by admin.']
+  });
+  filteredClaims = [...mockClaims];
+  renderClaimsTable(filteredClaims);
+  Modal.close('new-claim-modal');
+  Toast.success(`Claim ${claimId} created!`);
+};
+
+// ── Export ────────────────────────────────────────────────────────
+window.exportClaims = function() {
+  const rows = [['Claim ID','Customer','Merchant','Type','Amount','Status','Submitted']];
+  filteredClaims.forEach(c => rows.push([c.claimId, c.customerName||'N/A', c.merchant, c.type, c.amount, c.status, c.submitDate]));
+  const csv  = rows.map(r => r.join(',')).join('\n');
+  const blob = new Blob([csv], { type:'text/csv' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href=url; a.download='claims-export.csv'; a.click();
+  URL.revokeObjectURL(url);
+  Toast.success('Claims exported!');
+};
+</script>
+</body>
+</html>

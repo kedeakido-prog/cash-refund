@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Track Your Claim &mdash; CASH REFUND</title>
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <nav class="nav">
+    <div class="container">
+      <div class="nav-inner">
+        <a href="index.html" class="nav-logo"><div class="nav-logo-icon"><img src="assets/images/brand/logo-icon.png" alt="Cash Refund logo"></div><span class="nav-logo-text">CASH REFUND</span></a>
+        <div class="nav-links">
+          <a href="index.html" class="nav-link"><span data-i18n="nav.home">Home</span></a>
+          <a href="about.html" class="nav-link"><span data-i18n="nav.about">About Us</span></a>
+          <a href="services.html" class="nav-link"><span data-i18n="nav.services">Services</span></a>
+          <a href="how-it-works.html" class="nav-link"><span data-i18n="nav.how">How It Works</span></a>
+          <a href="pricing.html" class="nav-link"><span data-i18n="nav.pricing">Pricing</span></a>
+          <a href="blog.html" class="nav-link"><span data-i18n="nav.blog">Blog</span></a>
+          <a href="index.html#faq" class="nav-link"><span data-i18n="nav.faq">FAQ</span></a>
+          <a href="contact.html" class="nav-link"><span data-i18n="nav.contact">Contact</span></a>
+        </div>
+        <div class="nav-actions">
+          <button class="theme-toggle" aria-label="Toggle theme"><span class="theme-toggle-icon"></span></button>
+          <div class="nav-cta">
+            <a href="submit-claim.html" class="btn btn-primary btn-sm"><span data-i18n="nav.submit">Submit Claim</span></a>
+            <a href="track-claim.html" class="btn btn-outline btn-sm"><span data-i18n="nav.track">Track Claim</span></a>
+          </div>
+          <button class="hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+        </div>
+      </div>
+      <div class="mobile-menu" id="mobile-menu">
+        <a href="index.html" class="nav-link"><span data-i18n="nav.home">Home</span></a>
+        <a href="services.html" class="nav-link"><span data-i18n="nav.services">Services</span></a>
+        <a href="how-it-works.html" class="nav-link"><span data-i18n="nav.how">How It Works</span></a>
+        <a href="pricing.html" class="nav-link"><span data-i18n="nav.pricing">Pricing</span></a>
+        <a href="index.html#faq" class="nav-link"><span data-i18n="nav.faq">FAQ</span></a>
+        <a href="contact.html" class="nav-link"><span data-i18n="nav.contact">Contact</span></a>
+        <div class="mobile-menu-actions">
+          <a href="submit-claim.html" class="btn btn-primary w-full" style="justify-content:center"><span data-i18n="nav.submit">Submit Claim</span></a>
+          <a href="track-claim.html" class="btn btn-outline w-full" style="justify-content:center"><span data-i18n="nav.track">Track Claim</span></a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="track-claim-page" style="position:relative;min-height:100vh;padding-top:6rem;padding-bottom:4rem;overflow:hidden;">
+    <div class="track-claim-bg"></div>
+    <div class="track-claim-overlay"></div>
+    <div style="position:relative;z-index:2;max-width:48rem;margin:0 auto;padding:0 1rem;">
+      <div style="text-align:center;margin-bottom:2.5rem;" class="animate-fade-up">
+        <h1 style="font-size:2.5rem;font-weight:800;color:var(--primary);margin-bottom:0.75rem;position:relative;z-index:2;"><span data-i18n="track.title">Track Your Claim</span></h1>
+        <p style="color:var(--muted-foreground);font-size:1.1rem;position:relative;z-index:2;"><span data-i18n="track.desc">Enter your claim ID to see real-time updates</span></p>
+      </div>
+      <div class="card" style="margin-bottom:2rem;">
+        <div class="card-content">
+          <div style="display:flex;gap:0.75rem;align-items:flex-end;">
+            <div style="flex:1;">
+              <label class="form-label" style="margin-bottom:0.375rem;">Claim ID</label>
+              <input class="form-input" id="claim-search" placeholder="Enter your Claim ID (e.g., CR-2026-001542)" value="" />
+            </div>
+            <button class="btn btn-primary" id="search-btn" style="padding:0.625rem 1.25rem;white-space:nowrap;">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:middle;margin-right:4px;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              Search
+            </button>
+          </div>
+        </div>
+      </div>
+      <div id="claim-result"></div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <p>&copy; 2026 CASH REFUND. All rights reserved.</p>
+        <div class="footer-legal">
+          <a href="privacy.html"><span data-i18n="footer.privacy">Privacy Policy</span></a>
+          <a href="terms.html"><span data-i18n="footer.terms">Terms &amp; Conditions</span></a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- pdf-lib for client-side PDF template filling -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+  <script src="../shared/pdf-fill.js"></script>
+  <script src="../shared/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+  document.addEventListener('DOMContentLoaded', () => {
+
+    // SVG icon set for statuses
+    const statusIcons = {
+      submitted:     `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
+      verified:      `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>`,
+      investigating: `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`,
+      negotiating:   `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`,
+      approved:      `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>`,
+      rejected:      `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>`,
+      paid:          `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>`,
+    };
+
+    const statusConfig = {
+      submitted:     { label: 'Submitted',     class: 'status-submitted',     icon: statusIcons.submitted },
+      verified:      { label: 'Verified',      class: 'status-verified',      icon: statusIcons.verified },
+      investigating: { label: 'Investigating', class: 'status-investigating', icon: statusIcons.investigating },
+      negotiating:   { label: 'Negotiating',   class: 'status-negotiating',   icon: statusIcons.negotiating },
+      approved:      { label: 'Approved',      class: 'status-approved',      icon: statusIcons.approved },
+      rejected:      { label: 'Rejected',      class: 'status-rejected',      icon: statusIcons.rejected },
+      paid:          { label: 'Paid',          class: 'status-paid',          icon: statusIcons.paid },
+    };
+
+    const timelineSteps = [
+      { key: 'submitted',     label: 'Claim Submitted',       note: 'Your claim has been received and is in our queue' },
+      { key: 'verified',      label: 'Verification Complete', note: 'Our team has verified your claim eligibility' },
+      { key: 'investigating', label: 'Case Investigation',    note: 'Our experts are investigating your case' },
+      { key: 'negotiating',   label: 'Merchant Negotiation',  note: 'We are negotiating with the merchant on your behalf' },
+      { key: 'approved',      label: 'Refund Approved',       note: 'Your refund has been approved' },
+      { key: 'paid',          label: 'Payment Processed',     note: 'Funds transferred to your account' },
+    ];
+    const statusOrder = ['submitted', 'verified', 'investigating', 'negotiating', 'approved', 'paid'];
+
+    const checkSVG = `<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+    const arrowSVG = `<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>`;
+    const bulletSVG = `<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="currentColor" stroke="none"><circle cx="12" cy="12" r="6"/></svg>`;
+    const fileSVG = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><polyline points="13 2 13 9 20 9"/></svg>`;
+    const dlSVG = `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="8 17 12 21 16 17"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.88 18.09A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.29"/></svg>`;
+    const searchLgSVG = `<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`;
+    const noteArrow = `<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px;"><polyline points="9 18 15 12 9 6"/></svg>`;
+
+    function renderClaim(claimId) {
+      const result = document.getElementById('claim-result');
+      if (!claimId || !claimId.trim()) {
+        result.innerHTML = '';
+        return;
+      }
+      const claim = mockClaims.find(c => c.claimId === claimId.trim().toUpperCase() || c.claimId === claimId.trim());
+
+      if (!claim) {
+        result.innerHTML = `
+          <div class="card" style="text-align:center;padding:3rem 2rem;">
+            <div style="color:var(--muted-foreground);display:flex;justify-content:center;margin-bottom:1rem;">${searchLgSVG}</div>
+            <h3 style="font-size:1.25rem;font-weight:700;color:var(--primary);margin-bottom:0.5rem;">Claim Not Found</h3>
+            <p style="color:var(--muted-foreground);">We couldn&rsquo;t find a claim with ID &ldquo;<strong>${claimId}</strong>&rdquo;.<br/>Please check your claim ID and try again.</p>
+            <p style="font-size:0.875rem;color:var(--muted-foreground);margin-top:1rem;">Try: CR-2026-001542, CR-2026-001543, or CR-2026-001544</p>
+          </div>
+        `;
+        return;
+      }
+
+      const cfg = statusConfig[claim.status] || statusConfig.submitted;
+      const currentStepIdx = statusOrder.indexOf(claim.status);
+
+      let timelineHtml = '<div class="timeline">';
+      timelineSteps.forEach((ts, i) => {
+        const stepIdx = statusOrder.indexOf(ts.key);
+        const isDone = stepIdx < currentStepIdx || (claim.status === 'paid' && ts.key === 'paid');
+        const isActive = ts.key === claim.status;
+        const dotClass = isDone ? 'done' : isActive ? 'active' : 'pending';
+        const isLast = i === timelineSteps.length - 1;
+        timelineHtml += `
+          <div class="timeline-item">
+            <div class="timeline-line">
+              <div class="timeline-dot ${dotClass}">${isDone ? checkSVG : isActive ? arrowSVG : bulletSVG}</div>
+              ${!isLast ? `<div class="timeline-connector ${isDone ? 'done' : ''}"></div>` : ''}
+            </div>
+            <div class="timeline-content">
+              <div class="timeline-title">${ts.label}</div>
+              ${isActive ? `<div class="timeline-note">${ts.note}</div>` : ''}
+            </div>
+          </div>
+        `;
+      });
+      timelineHtml += '</div>';
+
+      const notesHtml = claim.notes && claim.notes.length
+        ? claim.notes.map(n => `<div style="display:flex;align-items:flex-start;gap:0.5rem;font-size:0.875rem;color:var(--foreground);margin-bottom:0.5rem;">${noteArrow}${n}</div>`).join('')
+        : '<p style="color:var(--muted-foreground);font-size:0.875rem;">No notes yet.</p>';
+
+      result.innerHTML = `
+        <div style="display:flex;flex-direction:column;gap:1.5rem;" class="animate-fade-up">
+          <!-- Status Overview -->
+          <div class="card">
+            <div class="card-header">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem;">
+                <div>
+                  <h2 class="card-title" style="margin-bottom:0.25rem;">Claim ${claim.claimId}</h2>
+                  <p class="card-description">${claim.merchant} &bull; Order #${claim.orderNumber}</p>
+                </div>
+                <span class="badge ${cfg.class}" style="display:inline-flex;align-items:center;gap:0.35rem;font-size:0.875rem;padding:0.35rem 0.875rem;">
+                  ${cfg.icon} ${cfg.label}
+                </span>
+              </div>
+            </div>
+            <div class="card-content">
+              <div style="margin-bottom:1.5rem;">
+                <div style="display:flex;justify-content:space-between;font-size:0.8rem;color:var(--muted-foreground);margin-bottom:0.5rem;">
+                  <span>Progress</span>
+                  <span>${claim.progress}%</span>
+                </div>
+                <div class="progress-bar">
+                  <div class="progress-fill" style="width:${claim.progress}%;"></div>
+                </div>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;">
+                <div>
+                  <p style="font-size:0.75rem;color:var(--muted-foreground);">Claim Amount</p>
+                  <p style="font-weight:700;font-size:1.25rem;color:var(--primary);">$${claim.amount.toFixed(2)}</p>
+                </div>
+                <div>
+                  <p style="font-size:0.75rem;color:var(--muted-foreground);">Estimated Refund</p>
+                  <p style="font-weight:700;font-size:1.25rem;color:var(--success);">$${claim.estimatedRefund.toFixed(2)}</p>
+                </div>
+                <div>
+                  <p style="font-size:0.75rem;color:var(--muted-foreground);">Submitted</p>
+                  <p style="font-weight:600;">${new Date(claim.submitDate).toLocaleDateString()}</p>
+                </div>
+                ${claim.assignedAgent ? `
+                <div>
+                  <p style="font-size:0.75rem;color:var(--muted-foreground);">Assigned Agent</p>
+                  <p style="font-weight:600;">${claim.assignedAgent}</p>
+                </div>` : ''}
+              </div>
+              ${claim.status === 'paid' ? `
+              <div style="margin-top:1.25rem;">
+                <button class="btn btn-primary" style="width:100%;justify-content:center;display:flex;align-items:center;gap:0.5rem;" id="download-pdf-btn">
+                  ${dlSVG} Download Refund Certificate
+                </button>
+              </div>` : ''}
+            </div>
+          </div>
+
+          <!-- Timeline -->
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">Claim Progress</h2></div>
+            <div class="card-content">${timelineHtml}</div>
+          </div>
+
+          <!-- Notes -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Case Notes</h2>
+              <p class="card-description">Updates from our team</p>
+            </div>
+            <div class="card-content">${notesHtml}</div>
+          </div>
+
+          ${claim.documents && claim.documents.length ? `
+          <!-- Documents -->
+          <div class="card">
+            <div class="card-header"><h2 class="card-title">Documents</h2></div>
+            <div class="card-content">
+              ${claim.documents.map(doc => `
+                <div style="display:flex;align-items:center;justify-content:space-between;padding:0.75rem;border:1px solid var(--border);border-radius:var(--radius);margin-bottom:0.5rem;">
+                  <div style="display:flex;align-items:center;gap:0.75rem;">
+                    <span style="color:var(--secondary);">${fileSVG}</span>
+                    <div>
+                      <p style="font-weight:600;font-size:0.875rem;">${doc.name}</p>
+                      <p style="font-size:0.75rem;color:var(--muted-foreground);">Uploaded ${doc.uploadDate}</p>
+                    </div>
+                  </div>
+                  <a href="${doc.url}" class="btn btn-ghost btn-sm" style="display:flex;align-items:center;gap:0.35rem;">${dlSVG}</a>
+                </div>
+              `).join('')}
+            </div>
+          </div>` : ''}
+        </div>
+      `;
+
+      document.getElementById('download-pdf-btn')?.addEventListener('click', async () => {
+        const btn = document.getElementById('download-pdf-btn');
+        btn.disabled = true;
+        btn.style.opacity = '0.7';
+        btn.innerHTML = btn.innerHTML.replace('Download Refund Certificate', 'Generating PDF...');
+        Toast.success(I18n.t('toast.pdf.gen'));
+
+        try {
+          // Build PDF data from claim record
+          const pdfData = PDFFiller.buildPDFData(
+            {
+              firstName: (claim.customerName || 'Customer').split(' ')[0],
+              lastName:  (claim.customerName || '').split(' ').slice(1).join(' '),
+              email:     claim.customerEmail || '',
+              orderNumber:    claim.orderNumber || '',
+              purchaseAmount: claim.amount || 0,
+              refundType:     claim.type || '',
+              description:    claim.description || '',
+            },
+            {
+              claimId:     claim.claimId,
+              transactionId: `TXN-${claim.claimId.replace('CR-','').replace(/-/g,'')}`,
+              decision:    claim.status === 'paid' ? 'APPROVED' : 'APPROVED',
+              status:      claim.status === 'paid' ? 'Verified' : 'Pending',
+              date_submitted: claim.submitDate || '',
+              date_approved:  claim.completionDate || '',
+            }
+          );
+          // Override final total with actual refund
+          pdfData.final_total = `$${(claim.estimatedRefund || claim.amount).toFixed(2)}`;
+          pdfData.original_amount = `$${claim.amount.toFixed(2)}`;
+          pdfData.adjustment = '$0.00';
+          pdfData.document_number = claim.claimId;
+          if (claim.completionDate) pdfData.date_approved = claim.completionDate;
+
+          await PDFFiller.fillAndDownload(pdfData);
+          Toast.success('Official PDF certificate downloaded!');
+        } catch (err) {
+          console.error('PDF error:', err);
+          Toast.error('PDF generation failed. Please try again.');
+        } finally {
+          btn.disabled = false;
+          btn.style.opacity = '1';
+          btn.innerHTML = btn.innerHTML.replace('Generating PDF...', 'Download Refund Certificate');
+        }
+      });
+    }
+
+    document.getElementById('search-btn').addEventListener('click', () => {
+      renderClaim(document.getElementById('claim-search').value);
+    });
+    document.getElementById('claim-search').addEventListener('keypress', e => {
+      if (e.key === 'Enter') renderClaim(e.target.value);
+    });
+
+    // Re-render claim view when language changes (only if a result is already showing)
+    document.addEventListener('cr:languagechange', () => {
+      const id = document.getElementById('claim-search')?.value || '';
+      if (id && document.getElementById('claim-result')?.innerHTML) {
+        renderClaim(id);
+      }
+    });
+  });
+  </script>
+  <script src="../shared/i18n.js"></script>
+</body>
+</html>

@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customers — CASH REFUND Admin</title>
+  <link rel="stylesheet" href="css/admin.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9000;display:flex;align-items:center;justify-content:center;padding:1rem;opacity:0;pointer-events:none;transition:opacity .2s;}
+    .modal-overlay.open{opacity:1;pointer-events:auto;}
+    .modal-box{background:var(--card);border-radius:var(--radius);box-shadow:0 20px 60px rgba(0,0,0,.2);width:100%;max-width:32rem;max-height:90vh;overflow-y:auto;transform:translateY(16px) scale(.97);transition:transform .2s;}
+    .modal-overlay.open .modal-box{transform:none;}
+    .modal-header{padding:1.25rem 1.5rem;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+    .modal-title{font-size:1.05rem;font-weight:700;color:var(--primary);}
+    .modal-close{background:none;border:none;cursor:pointer;color:var(--muted-foreground);width:1.75rem;height:1.75rem;display:flex;align-items:center;justify-content:center;border-radius:var(--radius);}
+    .modal-close:hover{background:var(--muted);}
+    .modal-body{padding:1.5rem;}
+    .modal-actions{padding:1rem 1.5rem;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:.75rem;}
+    .detail-row{display:flex;justify-content:space-between;padding:.5rem 0;border-bottom:1px solid rgba(226,232,240,.5);font-size:.875rem;}
+    .detail-row:last-child{border:none;}
+    .detail-key{color:var(--muted-foreground);}
+    .detail-val{font-weight:600;}
+    .search-wrap{position:relative;}
+    .search-wrap input{padding-left:2.25rem;}
+    .search-wrap .search-icon{position:absolute;left:.75rem;top:50%;transform:translateY(-50%);color:var(--muted-foreground);}
+  </style>
+</head>
+<body>
+<div class="admin-layout">
+  <div id="sidebar-container"></div>
+  <div class="admin-main">
+    <div id="topbar-container"></div>
+    <main class="page-content">
+      <div class="page-header fade-in" style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem;">
+        <div><h1 class="page-title">Customer Management</h1><p class="page-desc">View and manage all registered customers</p></div>
+        <div style="display:flex;gap:.5rem;">
+          <button class="btn btn-outline btn-sm" onclick="exportCustomers()">
+            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline;vertical-align:middle;margin-right:4px;"><polyline points="8 17 12 21 16 17"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.88 18.09A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.29"/></svg>Export
+          </button>
+          <button class="btn btn-primary btn-sm" onclick="openAddCustomer()">+ Add Customer</button>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stat-grid fade-in" style="margin-bottom:1.25rem;">
+        <div class="stat-card"><div class="stat-header"><span class="stat-label">Total Customers</span></div><div class="stat-value" id="stat-total">0</div></div>
+        <div class="stat-card"><div class="stat-header"><span class="stat-label">Active This Month</span></div><div class="stat-value" id="stat-active">0</div></div>
+        <div class="stat-card"><div class="stat-header"><span class="stat-label">Avg Claims/Customer</span></div><div class="stat-value" id="stat-avg-claims">0</div></div>
+        <div class="stat-card"><div class="stat-header"><span class="stat-label">Total Recovered</span></div><div class="stat-value" id="stat-recovered">$0</div></div>
+      </div>
+
+      <!-- Search + Table -->
+      <div class="card fade-in">
+        <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;">
+          <div class="card-title">All Customers</div>
+          <div class="search-wrap" style="min-width:220px;">
+            <span class="search-icon"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+            <input class="form-input" id="cust-search" placeholder="Search by name, email, country…" oninput="filterCustomers()" />
+          </div>
+        </div>
+        <div class="table-wrapper"><table id="customers-table"></table></div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- VIEW CUSTOMER MODAL -->
+<div class="modal-overlay" id="view-cust-modal">
+  <div class="modal-box" style="max-width:36rem;">
+    <div class="modal-header">
+      <span class="modal-title" id="view-cust-title">Customer Details</span>
+      <button class="modal-close" onclick="Modal.close('view-cust-modal')"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body" id="view-cust-body"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="Modal.close('view-cust-modal')">Close</button>
+      <button class="btn btn-primary" id="edit-from-view-btn">Edit Customer</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT CUSTOMER MODAL -->
+<div class="modal-overlay" id="edit-cust-modal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span class="modal-title">Edit Customer</span>
+      <button class="modal-close" onclick="Modal.close('edit-cust-modal')"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="edit-cust-id" />
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.875rem;">
+        <div class="form-group"><label class="form-label">First Name</label><input class="form-input" id="ec-first" /></div>
+        <div class="form-group"><label class="form-label">Last Name</label><input class="form-input" id="ec-last" /></div>
+      </div>
+      <div class="form-group"><label class="form-label">Email</label><input class="form-input" id="ec-email" type="email" /></div>
+      <div class="form-group"><label class="form-label">Phone</label><input class="form-input" id="ec-phone" /></div>
+      <div class="form-group"><label class="form-label">Country</label><input class="form-input" id="ec-country" /></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="Modal.close('edit-cust-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveEditCustomer()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD CUSTOMER MODAL -->
+<div class="modal-overlay" id="add-cust-modal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span class="modal-title">Add New Customer</span>
+      <button class="modal-close" onclick="Modal.close('add-cust-modal')"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.875rem;">
+        <div class="form-group"><label class="form-label">First Name *</label><input class="form-input" id="ac-first" placeholder="John" /></div>
+        <div class="form-group"><label class="form-label">Last Name *</label><input class="form-input" id="ac-last" placeholder="Anderson" /></div>
+      </div>
+      <div class="form-group"><label class="form-label">Email *</label><input class="form-input" id="ac-email" type="email" placeholder="john@example.com" /></div>
+      <div class="form-group"><label class="form-label">Phone</label><input class="form-input" id="ac-phone" placeholder="+1 (555) 000-0000" /></div>
+      <div class="form-group"><label class="form-label">Country</label><input class="form-input" id="ac-country" placeholder="United States" /></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="Modal.close('add-cust-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveNewCustomer()">Add Customer</button>
+    </div>
+  </div>
+</div>
+
+<!-- DELETE CONFIRM MODAL -->
+<div class="modal-overlay" id="del-cust-modal">
+  <div class="modal-box" style="max-width:26rem;">
+    <div class="modal-header"><span class="modal-title" style="color:var(--destructive);">Delete Customer</span>
+      <button class="modal-close" onclick="Modal.close('del-cust-modal')"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body"><p style="color:var(--muted-foreground);font-size:.9rem;">Are you sure you want to delete customer <strong id="del-cust-name"></strong>? All associated records will be removed.</p></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="Modal.close('del-cust-modal')">Cancel</button>
+      <button class="btn btn-danger" onclick="confirmDeleteCustomer()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<script src="../shared/data.js"></script>
+<script src="../shared/i18n.js"></script>
+<script src="js/admin.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  if (!checkAdminAuth()) return;
+  document.getElementById('sidebar-container').innerHTML = renderSidebar('admin-customers.html');
+  document.getElementById('topbar-container').innerHTML  = renderTopbar('Customers');
+  Sidebar.init();
+  if (typeof I18n !== "undefined") I18n.translatePage(I18n.currentLang());
+  renderStats();
+  renderTable(mockCustomers);
+});
+
+let pendingDeleteCustId = null;
+
+function renderStats() {
+  document.getElementById('stat-total').textContent   = mockCustomers.length;
+  document.getElementById('stat-active').textContent  = Math.ceil(mockCustomers.length * 0.72);
+  const avgClaims = mockCustomers.length
+    ? (mockCustomers.reduce((s,c) => s + (c.totalClaims||0), 0) / mockCustomers.length).toFixed(1)
+    : '0';
+  document.getElementById('stat-avg-claims').textContent = avgClaims;
+  const totalRec = mockCustomers.reduce((s,c) => s + (c.totalRecovered||0), 0);
+  document.getElementById('stat-recovered').textContent = '$' + totalRec.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+
+function renderTable(customers) {
+  const eyeSVG   = `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
+  const editSVG  = `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>`;
+  const trashSVG = `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>`;
+  document.getElementById('customers-table').innerHTML = `
+    <thead><tr>
+      <th data-i18n="tbl.customer">Customer</th><th data-i18n="tbl.email">Email</th><th>Phone</th><th>Country</th>
+      <th>Claims</th><th>Recovered</th><th>Joined</th><th data-i18n="tbl.actions">Actions</th>
+    </tr></thead>
+    <tbody>
+      ${customers.length === 0 ? '<tr><td colspan="8" style="text-align:center;padding:2rem;color:var(--muted-foreground);">No customers found</td></tr>' :
+      customers.map(c => `
+        <tr>
+          <td>
+            <div style="display:flex;align-items:center;gap:.75rem;">
+              <div style="width:2.25rem;height:2.25rem;border-radius:50%;background:linear-gradient(135deg,var(--secondary),var(--accent));display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:.9rem;flex-shrink:0;">
+                ${(c.firstName||'?')[0]}
+              </div>
+              <span style="font-weight:600;">${c.firstName} ${c.lastName}</span>
+            </div>
+          </td>
+          <td style="color:var(--muted-foreground);">${c.email}</td>
+          <td style="font-size:.8rem;color:var(--muted-foreground);">${c.phone||'—'}</td>
+          <td>${c.country}</td>
+          <td style="font-weight:700;text-align:center;">${c.totalClaims||0}</td>
+          <td style="font-weight:700;color:var(--success);">$${(c.totalRecovered||0).toFixed(2)}</td>
+          <td style="font-size:.78rem;color:var(--muted-foreground);">${new Date(c.joinDate).toLocaleDateString()}</td>
+          <td>
+            <div style="display:flex;gap:.25rem;">
+              <button class="btn btn-ghost btn-sm" title="View" onclick="viewCustomer('${c.id}')" style="padding:.25rem .5rem;">${eyeSVG}</button>
+              <button class="btn btn-ghost btn-sm" title="Edit" onclick="editCustomer('${c.id}')" style="padding:.25rem .5rem;">${editSVG}</button>
+              <button class="btn btn-ghost btn-sm" title="Delete" onclick="deleteCustomer('${c.id}')" style="padding:.25rem .5rem;color:var(--destructive);">${trashSVG}</button>
+            </div>
+          </td>
+        </tr>`).join('')}
+    </tbody>`;
+}
+
+window.filterCustomers = function() {
+  const q = (document.getElementById('cust-search').value||'').toLowerCase();
+  const filtered = mockCustomers.filter(c =>
+    `${c.firstName} ${c.lastName}`.toLowerCase().includes(q) ||
+    c.email.toLowerCase().includes(q) ||
+    (c.country||'').toLowerCase().includes(q)
+  );
+  renderTable(filtered);
+};
+
+window.viewCustomer = function(id) {
+  const c = mockCustomers.find(x => x.id === id);
+  if (!c) return;
+  document.getElementById('view-cust-title').textContent = `${c.firstName} ${c.lastName}`;
+  const claims = (typeof mockClaims !== 'undefined') ? mockClaims.filter(cl => cl.customerId === id) : [];
+  document.getElementById('view-cust-body').innerHTML = `
+    <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1.25rem;">
+      <div style="width:3.5rem;height:3.5rem;border-radius:50%;background:linear-gradient(135deg,var(--secondary),var(--accent));display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:1.4rem;">${(c.firstName||'?')[0]}</div>
+      <div><div style="font-size:1.1rem;font-weight:700;">${c.firstName} ${c.lastName}</div><div style="font-size:.8rem;color:var(--muted-foreground);">Customer since ${new Date(c.joinDate).toLocaleDateString()}</div></div>
+    </div>
+    <div class="detail-row"><span class="detail-key">Email</span><span class="detail-val">${c.email}</span></div>
+    <div class="detail-row"><span class="detail-key">Phone</span><span class="detail-val">${c.phone||'—'}</span></div>
+    <div class="detail-row"><span class="detail-key">Country</span><span class="detail-val">${c.country}</span></div>
+    <div class="detail-row"><span class="detail-key">Total Claims</span><span class="detail-val">${c.totalClaims||0}</span></div>
+    <div class="detail-row"><span class="detail-key">Total Recovered</span><span class="detail-val" style="color:var(--success);">$${(c.totalRecovered||0).toFixed(2)}</span></div>
+    ${claims.length ? `
+    <div style="margin-top:1rem;"><div style="font-size:.8rem;font-weight:700;color:var(--muted-foreground);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.5rem;">Recent Claims</div>
+      ${claims.slice(0,3).map(cl => `
+        <div style="display:flex;justify-content:space-between;padding:.5rem;background:var(--muted);border-radius:var(--radius);margin-bottom:.35rem;font-size:.82rem;">
+          <span style="font-family:monospace;color:var(--secondary);">${cl.claimId}</span>
+          <span class="badge badge-${cl.status}" style="font-size:.7rem;">${cl.status}</span>
+          <span style="font-weight:700;">$${cl.amount.toFixed(2)}</span>
+        </div>`).join('')}
+    </div>` : ''}
+  `;
+  document.getElementById('edit-from-view-btn').onclick = () => { Modal.close('view-cust-modal'); editCustomer(id); };
+  Modal.open('view-cust-modal');
+};
+
+window.editCustomer = function(id) {
+  const c = mockCustomers.find(x => x.id === id);
+  if (!c) return;
+  document.getElementById('edit-cust-id').value = id;
+  document.getElementById('ec-first').value   = c.firstName || '';
+  document.getElementById('ec-last').value    = c.lastName  || '';
+  document.getElementById('ec-email').value   = c.email     || '';
+  document.getElementById('ec-phone').value   = c.phone     || '';
+  document.getElementById('ec-country').value = c.country   || '';
+  Modal.open('edit-cust-modal');
+};
+
+window.saveEditCustomer = function() {
+  const id  = document.getElementById('edit-cust-id').value;
+  const idx = mockCustomers.findIndex(x => x.id === id);
+  if (idx === -1) return;
+  mockCustomers[idx].firstName = document.getElementById('ec-first').value.trim();
+  mockCustomers[idx].lastName  = document.getElementById('ec-last').value.trim();
+  mockCustomers[idx].email     = document.getElementById('ec-email').value.trim();
+  mockCustomers[idx].phone     = document.getElementById('ec-phone').value.trim();
+  mockCustomers[idx].country   = document.getElementById('ec-country').value.trim();
+  renderTable(mockCustomers);
+  Modal.close('edit-cust-modal');
+  Toast.success('Customer updated!');
+};
+
+window.openAddCustomer = function() {
+  ['ac-first','ac-last','ac-email','ac-phone','ac-country'].forEach(id => { const el = document.getElementById(id); if (el) el.value=''; });
+  Modal.open('add-cust-modal');
+};
+
+window.saveNewCustomer = function() {
+  const first   = document.getElementById('ac-first').value.trim();
+  const last    = document.getElementById('ac-last').value.trim();
+  const email   = document.getElementById('ac-email').value.trim();
+  const phone   = document.getElementById('ac-phone').value.trim();
+  const country = document.getElementById('ac-country').value.trim();
+  if (!first || !last || !email) { Toast.error('First name, last name and email are required.'); return; }
+  const newId = String(mockCustomers.length + 100);
+  mockCustomers.unshift({ id:newId, firstName:first, lastName:last, email, phone, country:country||'Unknown', joinDate:new Date().toISOString().split('T')[0], totalClaims:0, totalRecovered:0 });
+  renderStats();
+  renderTable(mockCustomers);
+  Modal.close('add-cust-modal');
+  Toast.success(`Customer ${first} ${last} added!`);
+};
+
+window.deleteCustomer = function(id) {
+  const c = mockCustomers.find(x => x.id === id);
+  pendingDeleteCustId = id;
+  document.getElementById('del-cust-name').textContent = c ? `${c.firstName} ${c.lastName}` : id;
+  Modal.open('del-cust-modal');
+};
+
+window.confirmDeleteCustomer = function() {
+  const idx = mockCustomers.findIndex(x => x.id === pendingDeleteCustId);
+  if (idx > -1) mockCustomers.splice(idx, 1);
+  renderStats();
+  renderTable(mockCustomers);
+  Modal.close('del-cust-modal');
+  Toast.success('Customer deleted.');
+  pendingDeleteCustId = null;
+};
+
+window.exportCustomers = function() {
+  const rows = [['First Name','Last Name','Email','Phone','Country','Claims','Recovered','Joined']];
+  mockCustomers.forEach(c => rows.push([c.firstName,c.lastName,c.email,c.phone||'',c.country,c.totalClaims||0,(c.totalRecovered||0).toFixed(2),c.joinDate]));
+  const csv  = rows.map(r => r.join(',')).join('\n');
+  const blob = new Blob([csv],{type:'text/csv'});
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href=url; a.download='customers-export.csv'; a.click();
+  URL.revokeObjectURL(url);
+  Toast.success('Customers exported!');
+};
+</script>
+</body>
+</html>

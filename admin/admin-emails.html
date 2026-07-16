@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Email Center — CASH REFUND Admin</title>
+  <link rel="stylesheet" href="css/admin.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div class="admin-layout">
+    <div id="sidebar-container"></div>
+    <div class="admin-main">
+      <div id="topbar-container"></div>
+      <main class="page-content">
+        <div class="page-header fade-in">
+          <h1 class="page-title">Email Center</h1>
+          <p class="page-desc">Manage customer communications and email templates</p>
+        </div>
+
+        <div class="tabs-container fade-in">
+          <div class="tabs-nav">
+            <button class="tab-btn active" data-tab="inbox"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><polyline points="16 13 12 17 8 13"/><line x1="12" y1="17" x2="12" y2="9"/></svg> Inbox</button>
+            <button class="tab-btn" data-tab="compose"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> Compose</button>
+            <button class="tab-btn" data-tab="templates"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><polyline points="13 2 13 9 20 9"/></svg> Templates</button>
+          </div>
+
+          <!-- INBOX TAB -->
+          <div class="tab-panel active" data-panel="inbox">
+            <div class="card" style="margin-bottom:1rem;">
+              <div class="card-body">
+                <div class="search-wrap">
+                  <span class="search-icon"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+                  <input class="form-input search-input" id="email-search" placeholder="Search emails..." />
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-body" id="inbox-list"></div>
+            </div>
+          </div>
+
+          <!-- COMPOSE TAB -->
+          <div class="tab-panel" data-panel="compose">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Compose Email</div>
+                <div class="card-desc">Send email to customers</div>
+              </div>
+              <div class="card-body">
+                <div class="form-group">
+                  <label class="form-label">To</label>
+                  <input class="form-input" id="compose-to" placeholder="customer@email.com" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Subject</label>
+                  <input class="form-input" id="compose-subject" placeholder="Email subject..." />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Template (optional)</label>
+                  <select class="form-select" id="template-select">
+                    <option value="">— Select a template —</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Message</label>
+                  <textarea class="form-textarea" id="compose-body" rows="10" placeholder="Write your message..."></textarea>
+                </div>
+                <div style="display:flex;gap:0.75rem;">
+                  <button class="btn btn-primary" id="send-btn">Send Email</button>
+                  <button class="btn btn-ghost" onclick="clearCompose()">Clear</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TEMPLATES TAB -->
+          <div class="tab-panel" data-panel="templates">
+            <div style="display:flex;justify-content:flex-end;margin-bottom:1rem;">
+              <button class="btn btn-primary" onclick="openTemplateEditor(null)">+ New Template</button>
+            </div>
+            <div id="templates-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem;"></div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Template Editor Modal -->
+  <div class="modal-overlay" id="template-modal">
+    <div class="modal" style="max-width:34rem;">
+      <h3 class="modal-title" id="template-modal-title">New Template</h3>
+      <input type="hidden" id="tmpl-edit-id" />
+      <div class="form-group">
+        <label class="form-label">Template Name</label>
+        <input class="form-input" id="tmpl-name" placeholder="e.g. Refund Approved Notification" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Category</label>
+        <input class="form-input" id="tmpl-category" placeholder="e.g. Notification" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Subject Line</label>
+        <input class="form-input" id="tmpl-subject" placeholder="Email subject..." />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Body</label>
+        <textarea class="form-textarea" id="tmpl-body" rows="6" placeholder="Email body. Use {{customerName}}, {{claimId}}, etc."></textarea>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" data-modal-close>Cancel</button>
+        <button class="btn btn-primary" onclick="saveTemplate()">Save Template</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Email Detail Modal -->
+  <div class="modal-overlay" id="email-modal">
+    <div class="modal" style="max-width:36rem;">
+      <h3 class="modal-title" id="email-modal-subject">Email</h3>
+      <div id="email-modal-content" style="margin-bottom:1.5rem;"></div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" data-modal-close>Close</button>
+        <button class="btn btn-primary" id="reply-btn">Reply</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../shared/data.js"></script>
+<script src="../shared/i18n.js"></script>
+  <script src="js/admin.js"></script>
+  <script>
+  document.addEventListener('DOMContentLoaded', () => {
+    if (!checkAdminAuth()) return;
+    document.getElementById('sidebar-container').innerHTML = renderSidebar('admin-emails.html');
+    document.getElementById('topbar-container').innerHTML = renderTopbar('Email Center');
+    Sidebar.init();
+  if (typeof I18n !== "undefined") I18n.translatePage(I18n.currentLang());
+    Tabs.init();
+
+    let emails = [...mockEmails];
+    let selectedEmail = null;
+
+    function renderInbox(list) {
+      const container = document.getElementById('inbox-list');
+      container.innerHTML = list.length ? list.map(e => `
+        <div class="email-item ${e.read ? '' : 'unread'}" onclick="viewEmail('${e.id}')">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:0.4rem;">
+            <div>
+              <span style="font-weight:${e.read ? '500' : '700'};color:var(--foreground);">${e.subject}</span>
+              ${!e.read ? '<span class="badge" style="background:var(--secondary);color:white;font-size:0.65rem;margin-left:0.5rem;">New</span>' : ''}
+            </div>
+            <span style="font-size:0.75rem;color:var(--muted-foreground);white-space:nowrap;">${e.timestamp}</span>
+          </div>
+          <div style="font-size:0.8rem;color:var(--muted-foreground);margin-bottom:0.25rem;">${e.from}</div>
+          <div style="font-size:0.8rem;color:var(--muted-foreground);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${e.body.slice(0, 100)}...</div>
+        </div>
+      `).join('') : '<div style="text-align:center;padding:3rem;color:var(--muted-foreground);">No emails found.</div>';
+    }
+
+    window.viewEmail = (id) => {
+      selectedEmail = emails.find(e => e.id === id);
+      if (!selectedEmail) return;
+      selectedEmail.read = true;
+      document.getElementById('email-modal-subject').textContent = selectedEmail.subject;
+      document.getElementById('email-modal-content').innerHTML = `
+        <div style="font-size:0.8rem;color:var(--muted-foreground);margin-bottom:1rem;">
+          <div><strong>From:</strong> ${selectedEmail.from}</div>
+          <div><strong>To:</strong> ${selectedEmail.to.join(', ')}</div>
+          <div><strong>Date:</strong> ${selectedEmail.timestamp}</div>
+        </div>
+        <div style="background:rgba(226,232,240,0.3);padding:1rem;border-radius:var(--radius);font-size:0.875rem;white-space:pre-line;">${selectedEmail.body}</div>
+      `;
+      document.getElementById('reply-btn').onclick = () => {
+        Modal.close('email-modal');
+        document.querySelector('[data-tab="compose"]').click();
+        document.getElementById('compose-to').value = selectedEmail.from;
+        document.getElementById('compose-subject').value = `Re: ${selectedEmail.subject}`;
+        document.getElementById('compose-body').focus();
+      };
+      Modal.open('email-modal');
+      renderInbox(emails);
+    };
+
+    // Template select
+    const tmplSelect = document.getElementById('template-select');
+    mockEmailTemplates.forEach(t => {
+      const opt = document.createElement('option');
+      opt.value = t.id;
+      opt.textContent = `${t.category} — ${t.name}`;
+      tmplSelect.appendChild(opt);
+    });
+
+    tmplSelect.addEventListener('change', () => {
+      const t = mockEmailTemplates.find(t => t.id === tmplSelect.value);
+      if (t) {
+        document.getElementById('compose-subject').value = t.subject;
+        document.getElementById('compose-body').value = t.body;
+      }
+    });
+
+    // Send
+    document.getElementById('send-btn').addEventListener('click', () => {
+      const to = document.getElementById('compose-to').value;
+      const subject = document.getElementById('compose-subject').value;
+      const body = document.getElementById('compose-body').value;
+      if (!to || !subject || !body) {
+        Toast.error('Please fill in all fields.');
+        return;
+      }
+      const newEmail = {
+        id: String(Date.now()),
+        from: 'support@cashrefund.com',
+        to: [to],
+        subject,
+        body,
+        timestamp: new Date().toLocaleString(),
+        read: true,
+      };
+      emails.unshift(newEmail);
+      Toast.success(`Email sent to ${to}`);
+      clearCompose();
+      document.querySelector('[data-tab="inbox"]').click();
+      renderInbox(emails);
+    });
+
+    window.clearCompose = () => {
+      document.getElementById('compose-to').value = '';
+      document.getElementById('compose-subject').value = '';
+      document.getElementById('compose-body').value = '';
+      tmplSelect.value = '';
+    };
+
+    // Templates list
+    const tList = document.getElementById('templates-list');
+    renderTemplates();
+
+    window.useTemplate = (id) => {
+      document.querySelector('[data-tab="compose"]').click();
+      tmplSelect.value = id;
+      tmplSelect.dispatchEvent(new Event('change'));
+    };
+
+    // Search
+    document.getElementById('email-search').addEventListener('input', e => {
+      const q = e.target.value.toLowerCase();
+      renderInbox(emails.filter(em => em.subject.toLowerCase().includes(q) || em.from.toLowerCase().includes(q)));
+    });
+
+    renderInbox(emails);
+    Modal.init();
+
+    // ── Template Editor ──────────────────────────────────────────────
+    window.openTemplateEditor = function(id) {
+      const isEdit = !!id;
+      document.getElementById('template-modal-title').textContent = isEdit ? 'Edit Template' : 'New Template';
+      document.getElementById('tmpl-edit-id').value = id || '';
+      if (isEdit) {
+        const t = mockEmailTemplates.find(x => x.id === id);
+        if (t) {
+          document.getElementById('tmpl-name').value     = t.name;
+          document.getElementById('tmpl-category').value = t.category;
+          document.getElementById('tmpl-subject').value  = t.subject;
+          document.getElementById('tmpl-body').value     = t.body;
+        }
+      } else {
+        ['tmpl-name','tmpl-category','tmpl-subject','tmpl-body'].forEach(i => document.getElementById(i).value = '');
+      }
+      Modal.open('template-modal');
+    };
+
+    window.saveTemplate = function() {
+      const id       = document.getElementById('tmpl-edit-id').value;
+      const name     = document.getElementById('tmpl-name').value.trim();
+      const category = document.getElementById('tmpl-category').value.trim();
+      const subject  = document.getElementById('tmpl-subject').value.trim();
+      const body     = document.getElementById('tmpl-body').value.trim();
+      if (!name || !subject || !body) { Toast.error('Name, subject, and body are required.'); return; }
+
+      if (id) {
+        const idx = mockEmailTemplates.findIndex(x => x.id === id);
+        if (idx > -1) {
+          mockEmailTemplates[idx] = { ...mockEmailTemplates[idx], name, category, subject, body };
+        }
+        Toast.success('Template updated!');
+      } else {
+        mockEmailTemplates.unshift({
+          id: String(Date.now()), name, category, subject, body,
+          createdDate: new Date().toISOString().split('T')[0]
+        });
+        Toast.success('Template created!');
+      }
+
+      Modal.close('template-modal');
+      renderTemplates();
+      // Refresh template dropdown
+      tmplSelect.innerHTML = '<option value="">— Select a template —</option>';
+      mockEmailTemplates.forEach(t => {
+        const opt = document.createElement('option');
+        opt.value = t.id;
+        opt.textContent = `${t.category} — ${t.name}`;
+        tmplSelect.appendChild(opt);
+      });
+    };
+
+    function renderTemplates() {
+      tList.innerHTML = mockEmailTemplates.map(t => `
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title" style="font-size:0.95rem;">${t.name}</div>
+            <div class="card-desc">${t.category} • ${t.createdDate}</div>
+          </div>
+          <div class="card-body">
+            <div style="font-size:0.8rem;color:var(--muted-foreground);margin-bottom:0.75rem;font-style:italic;">${t.subject}</div>
+            <div style="font-size:0.8rem;color:var(--foreground);white-space:pre-line;max-height:80px;overflow:hidden;mask-image:linear-gradient(to bottom,black 50%,transparent);">${t.body}</div>
+            <div style="display:flex;gap:0.5rem;margin-top:1rem;">
+              <button class="btn btn-outline btn-sm" onclick="useTemplate('${t.id}')">Use Template</button>
+              <button class="btn btn-ghost btn-sm" onclick="openTemplateEditor('${t.id}')">Edit</button>
+              <button class="btn btn-ghost btn-sm" style="color:var(--destructive);" onclick="deleteTemplate('${t.id}')">Delete</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.deleteTemplate = function(id) {
+      const idx = mockEmailTemplates.findIndex(x => x.id === id);
+      if (idx > -1) mockEmailTemplates.splice(idx, 1);
+      renderTemplates();
+      Toast.success('Template deleted.');
+    };
+  });
+  </script>
+</body>
+</html>

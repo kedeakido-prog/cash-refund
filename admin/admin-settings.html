@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Settings — CASH REFUND Admin</title>
+  <link rel="stylesheet" href="css/admin.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div class="admin-layout">
+    <div id="sidebar-container"></div>
+    <div class="admin-main">
+      <div id="topbar-container"></div>
+      <main class="page-content">
+        <div class="page-header fade-in">
+          <h1 class="page-title">Settings</h1>
+          <p class="page-desc">Configure platform settings and preferences</p>
+        </div>
+
+        <div class="tabs-container fade-in">
+          <div class="tabs-nav">
+            <button class="tab-btn active" data-tab="general"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> General</button>
+            <button class="tab-btn" data-tab="email"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg> Email</button>
+            <button class="tab-btn" data-tab="security"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Security</button>
+            <button class="tab-btn" data-tab="notifications"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg> Notifications</button>
+            <button class="tab-btn" data-tab="account"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> Account</button>
+          </div>
+
+          <!-- GENERAL TAB -->
+          <div class="tab-panel active" data-panel="general">
+            <div class="settings-grid">
+              <div class="card">
+                <div class="card-header"><div class="card-title" data-i18n="admin.general.settings">Platform Settings</div></div>
+                <div class="card-body">
+                  <div class="form-group">
+                    <label class="form-label">Platform Name</label>
+                    <input class="form-input" value="CASH REFUND" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Support Email</label>
+                    <input class="form-input" type="email" value="support@cashrefund.com" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Support Phone</label>
+                    <input class="form-input" value="+1 (555) 123-4567" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Default Currency</label>
+                    <select class="form-select">
+                      <option selected>USD ($)</option>
+                      <option>EUR (€)</option>
+                      <option>GBP (£)</option>
+                      <option>AUD (A$)</option>
+                    </select>
+                  </div>
+                  <button class="btn btn-primary" onclick="Toast.success('Settings saved!')">Save Changes</button>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header"><div class="card-title">Business Rules</div></div>
+                <div class="card-body">
+                  <div class="form-group">
+                    <label class="form-label">Max Claim Amount ($)</label>
+                    <input class="form-input" type="number" value="10000" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Processing Fee (%)</label>
+                    <input class="form-input" type="number" value="15" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Auto-approve Below ($)</label>
+                    <input class="form-input" type="number" value="50" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Claim Expiry (days)</label>
+                    <input class="form-input" type="number" value="365" />
+                  </div>
+                  <button class="btn btn-primary" onclick="Toast.success('Rules saved!')">Save Rules</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Feature Toggles -->
+            <div class="card" style="margin-top:1.25rem;">
+              <div class="card-header"><div class="card-title">Feature Toggles</div></div>
+              <div class="card-body">
+                <div style="display:flex;flex-direction:column;gap:1.25rem;" id="feature-toggles"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- EMAIL TAB -->
+          <div class="tab-panel" data-panel="email">
+            <div class="settings-grid">
+              <div class="card">
+                <div class="card-header"><div class="card-title" data-i18n="admin.email.settings">SMTP Configuration</div></div>
+                <div class="card-body">
+                  <div class="form-group">
+                    <label class="form-label">SMTP Host</label>
+                    <input class="form-input" value="smtp.resend.com" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">SMTP Port</label>
+                    <input class="form-input" type="number" value="465" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">From Email</label>
+                    <input class="form-input" value="noreply@cashrefund.com" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">API Key</label>
+                    <input class="form-input" type="password" value="re_••••••••••••" />
+                  </div>
+                  <div style="display:flex;gap:0.75rem;">
+                    <button class="btn btn-primary" onclick="Toast.success('Email settings saved!')">Save</button>
+                    <button class="btn btn-outline" onclick="Toast.success('Test email sent!')">Test Connection</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header"><div class="card-title">Email Triggers</div></div>
+                <div class="card-body">
+                  <div style="display:flex;flex-direction:column;gap:1rem;" id="email-triggers"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SECURITY TAB -->
+          <div class="tab-panel" data-panel="security">
+            <div class="settings-grid">
+              <div class="card">
+                <div class="card-header"><div class="card-title">Change Password</div></div>
+                <div class="card-body">
+                  <div class="form-group">
+                    <label class="form-label">Current Password</label>
+                    <input class="form-input" type="password" placeholder="••••••••" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">New Password</label>
+                    <input class="form-input" type="password" placeholder="••••••••" id="new-pw" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Confirm New Password</label>
+                    <input class="form-input" type="password" placeholder="••••••••" id="confirm-pw" />
+                  </div>
+                  <button class="btn btn-primary" onclick="changePassword()">Update Password</button>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header"><div class="card-title">Security Settings</div></div>
+                <div class="card-body">
+                  <div style="display:flex;flex-direction:column;gap:1rem;" id="security-toggles"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- NOTIFICATIONS TAB -->
+          <div class="tab-panel" data-panel="notifications">
+            <div class="card">
+              <div class="card-header"><div class="card-title">Notification Preferences</div></div>
+              <div class="card-body">
+                <div style="display:flex;flex-direction:column;gap:1rem;" id="notification-prefs"></div>
+                <button class="btn btn-primary" style="margin-top:1rem;" onclick="Toast.success('Notification preferences saved!')">Save Preferences</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ACCOUNT TAB -->
+          <div class="tab-panel" data-panel="account">
+            <div class="settings-grid">
+              <div class="card">
+                <div class="card-header"><div class="card-title">Admin Profile</div></div>
+                <div class="card-body">
+                  <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem;">
+                    <div style="width:4rem;height:4rem;border-radius:50%;background:linear-gradient(135deg,var(--secondary),var(--accent));display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:800;color:white;">A</div>
+                    <div>
+                      <div style="font-weight:700;">Administrator</div>
+                      <div style="font-size:0.8rem;color:var(--muted-foreground);">admin@cashrefund.com</div>
+                      <span class="badge" style="background:rgba(37,99,235,0.1);color:var(--secondary);margin-top:0.25rem;">Super Admin</span>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Display Name</label>
+                    <input class="form-input" value="Administrator" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input class="form-input" type="email" value="admin@cashrefund.com" />
+                  </div>
+                  <button class="btn btn-primary" onclick="Toast.success('Profile updated!')">Save Profile</button>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header"><div class="card-title">Session & Access</div></div>
+                <div class="card-body">
+                  <div style="font-size:0.875rem;margin-bottom:1rem;">
+                    <div style="display:flex;justify-content:space-between;padding:0.5rem 0;border-bottom:1px solid var(--border);">
+                      <span style="color:var(--muted-foreground);">Login Time</span>
+                      <span style="font-weight:600;">${new Date().toLocaleString()}</span>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;padding:0.5rem 0;border-bottom:1px solid var(--border);">
+                      <span style="color:var(--muted-foreground);">Role</span>
+                      <span style="font-weight:600;">Super Admin</span>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;padding:0.5rem 0;">
+                      <span style="color:var(--muted-foreground);">Status</span>
+                      <span class="badge" style="background:rgba(16,185,129,0.1);color:var(--success);">Active</span>
+                    </div>
+                  </div>
+                  <button class="btn btn-danger w-full" onclick="adminLogout()"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg> Logout</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="../shared/data.js"></script>
+<script src="../shared/i18n.js"></script>
+  <script src="js/admin.js"></script>
+  <script>
+  document.addEventListener('DOMContentLoaded', () => {
+    if (!checkAdminAuth()) return;
+    document.getElementById('sidebar-container').innerHTML = renderSidebar('admin-settings.html');
+    document.getElementById('topbar-container').innerHTML = renderTopbar('Settings');
+    Sidebar.init();
+  if (typeof I18n !== "undefined") I18n.translatePage(I18n.currentLang());
+    Tabs.init();
+
+    // Feature toggles
+    const features = [
+      { label: 'Auto-verification', desc: 'Automatically verify eligible claims', on: true },
+      { label: 'Email Notifications', desc: 'Send emails on claim updates', on: true },
+      { label: 'Real-time Chat', desc: 'Enable customer chat support', on: false },
+      { label: 'PDF Certificates', desc: 'Generate PDF certificates for approved claims', on: true },
+      { label: 'Maintenance Mode', desc: 'Put the site in maintenance mode', on: false },
+    ];
+    document.getElementById('feature-toggles').innerHTML = features.map((f, i) => `
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="font-weight:600;font-size:0.875rem;">${f.label}</div>
+          <div style="font-size:0.775rem;color:var(--muted-foreground);">${f.desc}</div>
+        </div>
+        <button class="toggle-switch ${f.on ? 'on' : ''}" onclick="this.classList.toggle('on');Toast.success('Setting updated.')">
+          <div class="toggle-knob"></div>
+        </button>
+      </div>
+    `).join('');
+
+    // Email triggers
+    const emailTriggers = [
+      { label: 'Claim Submitted', desc: 'Send confirmation when claim is received', on: true },
+      { label: 'Status Update', desc: 'Notify when claim status changes', on: true },
+      { label: 'Claim Approved', desc: 'Send approval notification', on: true },
+      { label: 'Refund Sent', desc: 'Notify when refund is processed', on: true },
+      { label: 'Claim Rejected', desc: 'Send rejection with reason', on: false },
+    ];
+    document.getElementById('email-triggers').innerHTML = emailTriggers.map(f => `
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="font-weight:600;font-size:0.875rem;">${f.label}</div>
+          <div style="font-size:0.775rem;color:var(--muted-foreground);">${f.desc}</div>
+        </div>
+        <button class="toggle-switch ${f.on ? 'on' : ''}" onclick="this.classList.toggle('on');Toast.success('Email trigger updated.')">
+          <div class="toggle-knob"></div>
+        </button>
+      </div>
+    `).join('');
+
+    // Security toggles
+    const securityItems = [
+      { label: 'Two-Factor Authentication', desc: 'Require 2FA for admin login', on: false },
+      { label: 'Session Timeout', desc: 'Auto-logout after 30 minutes of inactivity', on: true },
+      { label: 'IP Restriction', desc: 'Limit access to specific IP addresses', on: false },
+    ];
+    document.getElementById('security-toggles').innerHTML = securityItems.map(f => `
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="font-weight:600;font-size:0.875rem;">${f.label}</div>
+          <div style="font-size:0.775rem;color:var(--muted-foreground);">${f.desc}</div>
+        </div>
+        <button class="toggle-switch ${f.on ? 'on' : ''}" onclick="this.classList.toggle('on');Toast.success('Security setting updated.')">
+          <div class="toggle-knob"></div>
+        </button>
+      </div>
+    `).join('');
+
+    // Notification prefs
+    const notifItems = [
+      { label: 'New Claim Submitted', desc: 'Alert when a new claim is submitted', on: true },
+      { label: 'High-Value Claims', desc: 'Notify for claims over $1,000', on: true },
+      { label: 'New Support Ticket', desc: 'Alert for new support tickets', on: true },
+      { label: 'Daily Summary', desc: 'Receive daily performance digest', on: false },
+      { label: 'Weekly Report', desc: 'Receive weekly analytics report', on: true },
+    ];
+    document.getElementById('notification-prefs').innerHTML = notifItems.map(f => `
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="font-weight:600;font-size:0.875rem;">${f.label}</div>
+          <div style="font-size:0.775rem;color:var(--muted-foreground);">${f.desc}</div>
+        </div>
+        <button class="toggle-switch ${f.on ? 'on' : ''}" onclick="this.classList.toggle('on');Toast.success('Notification preference updated.')">
+          <div class="toggle-knob"></div>
+        </button>
+      </div>
+    `).join('');
+
+    window.changePassword = () => {
+      const np = document.getElementById('new-pw').value;
+      const cp = document.getElementById('confirm-pw').value;
+      if (!np || !cp) { Toast.error('Please fill in all fields.'); return; }
+      if (np !== cp) { Toast.error('Passwords do not match.'); return; }
+      if (np.length < 6) { Toast.error('Password must be at least 6 characters.'); return; }
+      Toast.success('Password updated successfully!');
+      document.getElementById('new-pw').value = '';
+      document.getElementById('confirm-pw').value = '';
+    };
+  });
+  </script>
+</body>
+</html>

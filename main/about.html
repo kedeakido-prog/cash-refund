@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About Us &mdash; CASH REFUND</title>
+  <meta name="description" content="Learn about CASH REFUND — the enterprise refund recovery platform helping individuals and businesses recover eligible refunds globally." />
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    .mission-vision-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+    @media (min-width: 768px) {
+      .mission-vision-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .mv-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2.5rem;
+    }
+    .mv-card-accent {
+      background: linear-gradient(135deg, var(--secondary), var(--accent));
+      color: white;
+      border: none;
+    }
+    .mv-card-accent h2, .mv-card-accent p { color: white; }
+    .process-step-item {
+      display: flex;
+      gap: 1.5rem;
+      align-items: flex-start;
+    }
+    .process-step-num {
+      width: 2.75rem;
+      height: 2.75rem;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--secondary), var(--accent));
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+    .team-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2rem;
+      text-align: center;
+    }
+    .team-avatar {
+      width: 5rem;
+      height: 5rem;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--secondary), var(--accent));
+      margin: 0 auto 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="container">
+      <div class="nav-inner">
+        <a href="index.html" class="nav-logo"><div class="nav-logo-icon"><img src="assets/images/brand/logo-icon.png" alt="Cash Refund logo"></div><span class="nav-logo-text">CASH REFUND</span></a>
+        <div class="nav-links">
+          <a href="index.html" class="nav-link"><span data-i18n="nav.home">Home</span></a>
+          <a href="about.html" class="nav-link"><span data-i18n="nav.about">About Us</span></a>
+          <a href="services.html" class="nav-link"><span data-i18n="nav.services">Services</span></a>
+          <a href="how-it-works.html" class="nav-link"><span data-i18n="nav.how">How It Works</span></a>
+          <a href="pricing.html" class="nav-link"><span data-i18n="nav.pricing">Pricing</span></a>
+          <a href="blog.html" class="nav-link"><span data-i18n="nav.blog">Blog</span></a>
+          <a href="index.html#faq" class="nav-link"><span data-i18n="nav.faq">FAQ</span></a>
+          <a href="contact.html" class="nav-link"><span data-i18n="nav.contact">Contact</span></a>
+        </div>
+        <div class="nav-actions">
+          <button class="theme-toggle" aria-label="Toggle theme"><span class="theme-toggle-icon"></span></button>
+          <div class="nav-cta">
+            <a href="submit-claim.html" class="btn btn-primary btn-sm"><span data-i18n="nav.submit">Submit Claim</span></a>
+            <a href="track-claim.html" class="btn btn-outline btn-sm"><span data-i18n="nav.track">Track Claim</span></a>
+          </div>
+          <button class="hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+        </div>
+      </div>
+      <div class="mobile-menu" id="mobile-menu">
+        <a href="index.html" class="nav-link"><span data-i18n="nav.home">Home</span></a>
+        <a href="about.html" class="nav-link"><span data-i18n="nav.about">About Us</span></a>
+        <a href="services.html" class="nav-link"><span data-i18n="nav.services">Services</span></a>
+        <a href="how-it-works.html" class="nav-link"><span data-i18n="nav.how">How It Works</span></a>
+        <a href="pricing.html" class="nav-link"><span data-i18n="nav.pricing">Pricing</span></a>
+        <a href="blog.html" class="nav-link"><span data-i18n="nav.blog">Blog</span></a>
+        <a href="index.html#faq" class="nav-link"><span data-i18n="nav.faq">FAQ</span></a>
+        <a href="contact.html" class="nav-link"><span data-i18n="nav.contact">Contact</span></a>
+        <div class="mobile-menu-actions">
+          <a href="submit-claim.html" class="btn btn-primary w-full" style="justify-content:center"><span data-i18n="nav.submit">Submit Claim</span></a>
+          <a href="track-claim.html" class="btn btn-outline w-full" style="justify-content:center"><span data-i18n="nav.track">Track Claim</span></a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ── HERO ─────────────────────────────────────────────────────────── -->
+  <section class="about-hero-section" style="padding:8rem 0 5rem;text-align:center;position:relative;overflow:hidden;">
+    <div class="about-hero-bg"></div>
+    <div class="about-hero-overlay"></div>
+    <div class="container" style="position:relative;z-index:2;">
+      <div class="animate-fade-up" style="max-width:44rem;margin:0 auto;">
+        <span style="display:inline-block;background:rgba(255,255,255,0.12);color:#fff;font-size:0.8rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;padding:0.35rem 1rem;border-radius:9999px;margin-bottom:1.25rem;"><span data-i18n="about.established">Established 2023</span></span>
+        <h1 style="font-size:clamp(2.5rem,6vw,4rem);font-weight:800;color:#fff;margin-bottom:1.5rem;line-height:1.1;"><span data-i18n="about.title" data-reveal-heading data-reveal-images='["assets/images/sections/about-bg.jpg"]'>About CASH REFUND</span></h1>
+        <p style="font-size:1.15rem;color:rgba(255,255,255,0.85);line-height:1.75;">
+          We help individuals and businesses recover refunds they're owed — from airline cancellations to VAT reclaims — through one streamlined, transparent platform. No recovery, no fee.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── OUR JOURNEY (scroll-progress timeline) ───────────────────────────── -->
+  <section class="section our-journey-section" id="our-journey">
+    <div class="our-journey-bg"></div>
+    <div class="our-journey-overlay"></div>
+    <div class="container" style="position:relative;z-index:2;">
+      <div class="section-header" data-animate>
+        <h2 class="section-title" style="color:#fff;">Our Journey</h2>
+        <p class="section-desc" style="color:rgba(255,255,255,0.85);">From a market gap to a platform operating in 127+ countries</p>
+      </div>
+      <div class="timeline-wrap" id="timeline-wrap">
+        <div class="timeline-line">
+          <div class="timeline-line-progress" id="timeline-progress"></div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-year">2023</div>
+          <div class="timeline-content">
+            <h3>Founded</h3>
+            <p>CASH REFUND launches to close a clear market gap — fragmented, opaque refund recovery processes across airline cancellations, VAT recoveries, e-commerce disputes, and lost shipment claims.</p>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-year">2023</div>
+          <div class="timeline-content">
+            <h3>Platform Goes Live</h3>
+            <p>The full claims lifecycle — submission, document upload, verification, negotiation, and disbursement — is consolidated into a single managed workflow with real-time tracking.</p>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-year">2024</div>
+          <div class="timeline-content">
+            <h3>Global Expansion</h3>
+            <p>Operations extend across 127+ countries, handling claims in multiple jurisdictions and currencies while maintaining compliance with local consumer protection legislation.</p>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-year">Today</div>
+          <div class="timeline-content">
+            <h3>$45M+ Recovered</h3>
+            <p>Over $45 million recovered for 8,400+ clients, with a 96.8% client satisfaction rate and a 78% first-submission approval rate across all claim types.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── MISSION & VISION ───────────────────────────────────────────────── -->
+  <section class="section section-muted">
+    <div class="container">
+      <div class="section-header" data-animate>
+        <h2 class="section-title">Mission &amp; Vision</h2>
+        <p class="section-desc">The purpose and long-term direction that drives everything we build</p>
+      </div>
+      <div class="mission-vision-grid" style="max-width:64rem;margin:0 auto;">
+        <div class="mv-card mv-card-accent" data-animate>
+          <div style="width:3rem;height:3rem;background:rgba(255,255,255,0.2);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;margin-bottom:1.5rem;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+          </div>
+          <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:1rem;"><span data-i18n="about.mission.title">Our Mission</span></h2>
+          <p style="line-height:1.8;font-size:0.95rem;opacity:0.92;">
+            To give individuals and businesses a reliable, transparent path to recover every eligible refund — acting as a trusted advocate, not just an administrator.
+          </p>
+        </div>
+        <div class="mv-card" data-animate>
+          <div style="width:3rem;height:3rem;background:linear-gradient(135deg,rgba(37,99,235,0.12),rgba(6,182,212,0.12));border-radius:var(--radius);display:flex;align-items:center;justify-content:center;margin-bottom:1.5rem;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--secondary);"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </div>
+          <h2 style="font-size:1.5rem;font-weight:800;color:var(--primary);margin-bottom:1rem;"><span data-i18n="about.vision.title">Our Vision</span></h2>
+          <p style="color:var(--muted-foreground);line-height:1.8;font-size:0.95rem;">
+            A world where no eligible refund goes unclaimed — where CASH REFUND is the trusted infrastructure every individual and business turns to first.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── LEADERSHIP ─────────────────────────────────────────────────────── -->
+  <section class="section section-muted">
+    <div class="container">
+      <div class="section-header" data-animate>
+        <h2 class="section-title">Leadership Team</h2>
+        <p class="section-desc">Experienced professionals with deep expertise in refund recovery, financial compliance, and client service</p>
+      </div>
+      <div class="grid-3">
+        <div class="team-card" data-animate>
+          <div class="team-avatar">S</div>
+          <h3 style="font-weight:700;color:var(--primary);">Sarah Johnson</h3>
+          <p style="color:var(--secondary);font-size:0.8rem;font-weight:600;margin-bottom:0.75rem;">Head of Claims Operations</p>
+          <p style="color:var(--muted-foreground);font-size:0.85rem;line-height:1.65;">Over 12 years of experience managing high-volume refund operations across e-commerce, travel, and financial services sectors.</p>
+        </div>
+        <div class="team-card" data-animate>
+          <div class="team-avatar">M</div>
+          <h3 style="font-weight:700;color:var(--primary);">Michael Chen</h3>
+          <p style="color:var(--secondary);font-size:0.8rem;font-weight:600;margin-bottom:0.75rem;">Director of Investigations</p>
+          <p style="color:var(--muted-foreground);font-size:0.85rem;line-height:1.65;">Specialist in international dispute resolution and consumer protection law, with a background in regulatory compliance and fraud recovery.</p>
+        </div>
+        <div class="team-card" data-animate>
+          <div class="team-avatar">E</div>
+          <h3 style="font-weight:700;color:var(--primary);">Emma Wilson</h3>
+          <p style="color:var(--secondary);font-size:0.8rem;font-weight:600;margin-bottom:0.75rem;">Client Success Director</p>
+          <p style="color:var(--muted-foreground);font-size:0.85rem;line-height:1.65;">Dedicated to ensuring every client receives a professional, transparent, and high-quality experience throughout their refund recovery journey.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── CTA ─────────────────────────────────────────────────────────────── -->
+  <section class="section" style="background:linear-gradient(135deg,var(--secondary),var(--accent));">
+    <div class="container" style="text-align:center;">
+      <h2 style="font-size:clamp(1.75rem,4vw,2.5rem);font-weight:800;color:white;margin-bottom:1rem;"><span data-i18n="btn.submit.claim">Ready to Recover What You Are Owed?</span></h2>
+      <p style="color:rgba(255,255,255,0.88);font-size:1rem;margin-bottom:2rem;max-width:40rem;margin-left:auto;margin-right:auto;line-height:1.7;">Submit your claim today and let our specialists handle the entire recovery process on your behalf &mdash; at no upfront cost.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:1rem;justify-content:center;">
+        <a href="submit-claim.html" class="btn btn-lg" style="background:white;color:var(--secondary);font-weight:700;border:none;"><span data-i18n="btn.submit.claim">Submit Your Claim</span></a>
+        <a href="contact.html" class="btn btn-lg btn-outline" style="border-color:white;color:white;">Contact Our Team</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-logo"><div class="footer-logo-icon"><img src="assets/images/brand/logo-icon.png" alt="Cash Refund logo"></div><span class="footer-logo-text">CASH REFUND</span></div>
+          <p class="footer-desc">Recover every dollar you deserve with our enterprise-grade refund management platform.</p>
+          <div class="footer-socials">
+            <a href="#" class="footer-social" aria-label="LinkedIn"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg></a>
+            <a href="#" class="footer-social" aria-label="X / Twitter"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+          </div>
+        </div>
+        <div>
+          <h4 class="footer-heading"><span data-i18n="nav.services">Services</span></h4>
+          <ul class="footer-links">
+            <li><a href="services.html"><span data-i18n="footer.shipment">Airline Refunds</span></a></li>
+            <li><a href="services.html"><span data-i18n="nav.services">VAT Recovery</span></a></li>
+            <li><a href="services.html"><span data-i18n="nav.services">E-Commerce Disputes</span></a></li>
+            <li><a href="services.html"><span data-i18n="footer.enterprise">Enterprise Solutions</span></a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="footer-heading">Company</h4>
+          <ul class="footer-links">
+            <li><a href="about.html"><span data-i18n="nav.about">About Us</span></a></li>
+            <li><a href="blog.html"><span data-i18n="nav.blog">Blog</span></a></li>
+            <li><a href="index.html#faq"><span data-i18n="nav.faq">FAQ</span></a></li>
+            <li><a href="contact.html"><span data-i18n="nav.contact">Contact</span></a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="footer-heading"><span data-i18n="nav.contact">Contact</span></h4>
+          <div class="footer-contact-item"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;margin-top:2px;"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg> support@cashrefund.com</div>
+          <div class="footer-contact-item"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;margin-top:2px;"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.5 2 2 0 0 1 3.6 1.32h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9a16 16 0 0 0 6 6l.91-.91a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21.5 16.92z"/></svg> +1 (555) 123-4567</div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2026 CASH REFUND. All rights reserved.</p>
+        <div class="footer-legal">
+          <a href="privacy.html"><span data-i18n="footer.privacy">Privacy Policy</span></a>
+          <a href="terms.html"><span data-i18n="footer.terms">Terms &amp; Conditions</span></a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../shared/data.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/about-timeline.js"></script>
+  <script>
+  document.addEventListener('DOMContentLoaded', () => {
+    AnimateOnScroll.init();
+  });
+  </script>
+  <script src="../shared/i18n.js"></script>
+</body>
+</html>

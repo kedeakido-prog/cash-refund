@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Our Services &mdash; CASH REFUND</title>
+  <meta name="description" content="Comprehensive refund recovery services — airline refunds, VAT recovery, e-commerce disputes, chargeback assistance, and enterprise solutions worldwide." />
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    .service-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.875rem;
+      transition: box-shadow 0.25s, transform 0.25s;
+    }
+    .service-card:hover {
+      box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+      transform: translateY(-3px);
+    }
+    .service-icon {
+      width: 3.25rem;
+      height: 3.25rem;
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, var(--secondary), var(--accent));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      flex-shrink: 0;
+    }
+    .service-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 0.25rem;
+    }
+    .service-desc {
+      font-size: 0.875rem;
+      color: var(--muted-foreground);
+      line-height: 1.7;
+    }
+    .service-tag {
+      display: inline-block;
+      background: rgba(37,99,235,0.1);
+      color: var(--secondary);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.2rem 0.65rem;
+      border-radius: 9999px;
+      margin-right: 0.3rem;
+      margin-bottom: 0.3rem;
+    }
+    .services-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+    @media (min-width: 768px) { .services-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1024px) { .services-grid { grid-template-columns: repeat(3, 1fr); } }
+    .service-outcome {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--success);
+      margin-top: auto;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border);
+    }
+    .service-category-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted-foreground);
+      margin: 3rem 0 1.25rem;
+    }
+    .service-category-label:first-child { margin-top: 0; }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="container">
+      <div class="nav-inner">
+        <a href="index.html" class="nav-logo"><div class="nav-logo-icon"><img src="assets/images/brand/logo-icon.png" alt="Cash Refund logo"></div><span class="nav-logo-text">CASH REFUND</span></a>
+        <div class="nav-links">
+          <a href="index.html" class="nav-link"><span data-i18n="nav.home">Home</span></a>
+          <a href="about.html" class="nav-link"><span data-i18n="nav.about">About Us</span></a>
+          <a href="services.html" class="nav-link"><span data-i18n="nav.services">Services</span></a>
+          <a href="how-it-works.html" class="nav-link"><span data-i18n="nav.how">How It Works</span></a>
+          <a href="pricing.html" class="nav-link"><span data-i18n="nav.pricing">Pricing</span></a>
+          <a href="blog.html" class="nav-link"><span data-i18n="nav.blog">Blog</span></a>
+          <a href="index.html#faq" class="nav-link"><span data-i18n="nav.faq">FAQ</span></a>
+          <a href="contact.html" class="nav-link"><span data-i18n="nav.contact">Contact</span></a>
+        </div>
+        <div class="nav-actions">
+          <button class="theme-toggle" aria-label="Toggle theme"><span class="theme-toggle-icon"></span></button>
+          <div class="nav-cta">
+            <a href="submit-claim.html" class="btn btn-primary btn-sm"><span data-i18n="nav.submit">Submit Claim</span></a>
+            <a href="track-claim.html" class="btn btn-outline btn-sm"><span data-i18n="nav.track">Track Claim</span></a>
+          </div>
+          <button class="hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+        </div>
+      </div>
+      <div class="mobile-menu" id="mobile-menu">
+        <a href="index.html" class="nav-link"><span data-i18n="nav.home">Home</span></a>
+        <a href="about.html" class="nav-link"><span data-i18n="nav.about">About Us</span></a>
+        <a href="services.html" class="nav-link"><span data-i18n="nav.services">Services</span></a>
+        <a href="how-it-works.html" class="nav-link"><span data-i18n="nav.how">How It Works</span></a>
+        <a href="pricing.html" class="nav-link"><span data-i18n="nav.pricing">Pricing</span></a>
+        <a href="blog.html" class="nav-link"><span data-i18n="nav.blog">Blog</span></a>
+        <a href="index.html#faq" class="nav-link"><span data-i18n="nav.faq">FAQ</span></a>
+        <a href="contact.html" class="nav-link"><span data-i18n="nav.contact">Contact</span></a>
+        <div class="mobile-menu-actions">
+          <a href="submit-claim.html" class="btn btn-primary w-full" style="justify-content:center"><span data-i18n="nav.submit">Submit Claim</span></a>
+          <a href="track-claim.html" class="btn btn-outline w-full" style="justify-content:center"><span data-i18n="nav.track">Track Claim</span></a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- PAGE HEADER -->
+  <section class="services-header-section" style="padding:8rem 0 4rem;text-align:center;position:relative;overflow:hidden;">
+    <div class="services-header-bg"></div>
+    <div class="services-header-overlay"></div>
+    <div class="container" style="position:relative;z-index:2;">
+      <div class="animate-fade-up" style="max-width:42rem;margin:0 auto;">
+        <span style="display:inline-block;background:rgba(255,255,255,0.12);color:#fff;font-size:0.8rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;padding:0.35rem 1rem;border-radius:9999px;margin-bottom:1.25rem;">Full-Service Refund Recovery</span>
+        <h1 style="font-size:clamp(2.25rem,5vw,3.5rem);font-weight:800;color:#fff;margin-bottom:1rem;line-height:1.1;"><span data-i18n="section.services.title" data-reveal-heading data-reveal-images='["assets/images/sections/services-bg.jpg"]'>Our Services</span></h1>
+        <p style="font-size:1.1rem;color:rgba(255,255,255,0.85);line-height:1.7;">A comprehensive suite of managed refund services across every major claim category.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SERVICES GRID -->
+  <section class="section">
+    <div class="container" style="max-width:76rem;margin:0 auto;">
+      <p class="service-category-label">Personal</p>
+      <div class="services-grid" id="services-grid-personal"></div>
+      <p class="service-category-label">Business &amp; Enterprise</p>
+      <div class="services-grid" id="services-grid-business"></div>
+    </div>
+  </section>
+
+  <!-- ENTERPRISE SECTION -->
+  <section class="section services-tailored-section">
+    <div class="services-tailored-bg"></div>
+    <div class="services-tailored-overlay"></div>
+    <div class="container" style="position:relative;z-index:2;">
+      <div style="max-width:64rem;margin:0 auto;display:grid;grid-template-columns:1fr;gap:3rem;align-items:center;">
+        <div data-animate style="text-align:center;">
+          <span style="display:inline-block;background:rgba(255,255,255,0.12);color:#fff;font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;padding:0.25rem 0.75rem;border-radius:9999px;margin-bottom:1rem;">Enterprise &amp; Business</span>
+          <h2 style="font-size:clamp(1.75rem,4vw,2.5rem);font-weight:800;color:#fff;margin-bottom:1.25rem;">Tailored Solutions for Organisations</h2>
+          <p style="color:rgba(255,255,255,0.85);line-height:1.8;max-width:42rem;margin:0 auto 1.5rem;font-size:0.95rem;">Dedicated account management, API-based claim integration, and custom reporting — scaled to your organisation's refund exposure.</p>
+          <a href="contact.html" class="btn btn-primary btn-lg"><span data-i18n="btn.contact.team">Discuss Enterprise Requirements</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="section services-cta-section" style="text-align:center;position:relative;overflow:hidden;">
+    <div class="container" style="text-align:center;position:relative;z-index:2;" data-animate>
+      <h2 class="section-title" style="color:#fff;">Ready to Submit Your Claim?</h2>
+      <p class="section-desc" style="margin-bottom:2rem;color:rgba(255,255,255,0.85);">Select your service type, complete the form, and our specialists will take it from there.</p>
+      <a href="submit-claim.html" class="btn btn-primary btn-lg"><span data-i18n="btn.start.claim">Start Your Claim</span></a>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <p>&copy; 2026 CASH REFUND. All rights reserved.</p>
+        <div class="footer-legal">
+          <a href="privacy.html"><span data-i18n="footer.privacy">Privacy Policy</span></a>
+          <a href="terms.html"><span data-i18n="footer.terms">Terms &amp; Conditions</span></a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../shared/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const services = [
+      {
+        cat: 'personal',
+        icon: `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2L16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>`,
+        title: 'Airline Ticket Refunds',
+        tags: ['Travel', 'EU261'],
+        desc: 'Compensation and refunds for cancelled flights, significant delays, and denied boarding under EU261, UK261, and equivalent passenger rights legislation.',
+        outcome: 'Average claim: £380 · recovered in 18 days'
+      },
+      {
+        cat: 'personal',
+        icon: `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>`,
+        title: 'VAT Refund Recovery',
+        tags: ['VAT', 'International'],
+        desc: 'Identification and recovery of VAT paid on eligible business expenses across the EU, UK, and other major tax jurisdictions.',
+        outcome: 'Clients recover 18–27% of qualifying spend'
+      },
+      {
+        cat: 'personal',
+        icon: `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>`,
+        title: 'Tax Refund Assistance',
+        tags: ['Tax', 'PAYE'],
+        desc: 'Identifying and claiming overpaid income tax, PAYE corrections, and self-assessment refunds through HMRC and equivalent authorities.',
+        outcome: 'Average reclaim: £1,200 in 4–6 weeks'
+      },
+      {
+        cat: 'personal',
+        icon: `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>`,
+        title: 'E-Commerce Refund Recovery',
+        tags: ['Online Shopping', 'Disputes'],
+        desc: 'Refund dispute management with Amazon, eBay, Etsy, and other major platforms for non-delivery, misrepresented items, and unprocessed refunds.',
+        outcome: '94% resolution rate within 21 days'
+      },
+      {
+        cat: 'personal',
+        icon: `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="2"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>`,
+        title: 'Lost &amp; Damaged Package Claims',
+        tags: ['Shipping', 'Carriers'],
+        desc: 'Direct claims management with the responsible carrier — Royal Mail, DHL, UPS, FedEx, DPD — for lost, damaged, or significantly delayed shipments.',
+        outcome: 'Average settlement: 100% of declared value'
+      },
+      {
+        cat: 'personal',
+        icon: `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>`,
+        title: 'Chargeback Assistance',
+        tags: ['Chargebacks', 'Banking'],
+        desc: 'Preparation and management of chargeback claims with your card issuer for unauthorised transactions and merchant non-compliance.',
+        outcome: '89% success rate on first submission'
+      },
+      {
+        cat: 'business',
+        icon: `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>`,
+        title: 'Return Management',
+        tags: ['Returns', 'Logistics'],
+        desc: 'End-to-end return processing — authorisation, carrier coordination, tracking, and final refund validation — plus returns analytics.',
+        outcome: 'Resolution time cut from 28 to 9 days'
+      },
+      {
+        cat: 'business',
+        icon: `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>`,
+        title: 'Payment Recovery',
+        tags: ['B2B', 'Invoicing'],
+        desc: 'Recovery of overpayments, duplicate payments, and incorrect charges to suppliers, service providers, or platforms.',
+        outcome: 'Recovers avg. 3.2% of spend audited'
+      },
+      {
+        cat: 'business',
+        icon: `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+        title: 'Business Refund Audits',
+        tags: ['Enterprise', 'Audit'],
+        desc: 'A comprehensive review of historical transactions to identify unclaimed refunds, recoverable credits, and unresolved disputes.',
+        outcome: 'Avg. £28k found per £1M reviewed'
+      },
+      {
+        cat: 'business',
+        icon: `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>`,
+        title: 'Enterprise Refund Solutions',
+        tags: ['Enterprise', 'API'],
+        desc: 'Fully managed refund recovery with a dedicated account team, API/ERP integration, custom SLAs, and executive reporting.',
+        outcome: 'Avg. £180k recovered annually'
+      },
+    ];
+
+    function renderGrid(containerId, cat) {
+      const grid = document.getElementById(containerId);
+      services.filter(s => s.cat === cat).forEach((s, i) => {
+        const tagsHtml = s.tags.map(t => `<span class="service-tag">${t}</span>`).join('');
+        const el = document.createElement('div');
+        el.className = 'service-card';
+        el.setAttribute('data-animate','');
+        el.style.transitionDelay = `${(i % 3) * 0.07}s`;
+        el.innerHTML = `
+          <div class="service-icon">${s.icon}</div>
+          <div>
+            <div class="service-title">${s.title}</div>
+            <div style="margin-bottom:0.75rem;">${tagsHtml}</div>
+            <p class="service-desc">${s.desc}</p>
+          </div>
+          <div class="service-outcome">${s.outcome}</div>
+        `;
+        grid.appendChild(el);
+      });
+    }
+    renderGrid('services-grid-personal', 'personal');
+    renderGrid('services-grid-business', 'business');
+
+    AnimateOnScroll.init();
+  });
+  </script>
+  <script src="../shared/i18n.js"></script>
+</body>
+</html>

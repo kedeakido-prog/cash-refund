@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Login — CASH REFUND</title>
+  <link rel="stylesheet" href="css/admin.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    .login-page {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(160deg, #0E0B07 0%, #17130E 55%, #201A11 100%);
+      padding: 1rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .login-page::before {
+      content: '';
+      position: absolute;
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(122,35,49,0.20) 0%, transparent 70%);
+      top: -200px; right: -200px;
+      pointer-events: none;
+    }
+    .login-page::after {
+      content: '';
+      position: absolute;
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(180,134,59,0.12) 0%, transparent 70%);
+      bottom: -100px; left: -100px;
+      pointer-events: none;
+    }
+    .login-page-stripe {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #7A2331 0%, #B4863B 100%);
+    }
+    .login-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 2.5rem;
+      width: 100%;
+      max-width: 26rem;
+      box-shadow: 0 32px 80px rgba(0,0,0,0.45);
+      position: relative;
+      z-index: 1;
+      animation: fadeInUp 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .login-logo {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      justify-content: center;
+      margin-bottom: 0.5rem;
+    }
+    .login-logo-icon {
+      width: 3rem; height: 3rem;
+      background: var(--sidebar-tile-bg, rgba(122,35,49,0.06));
+      border: 1px solid var(--sidebar-tile-border, rgba(196,158,90,0.4));
+      border-radius: 0.75rem;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--accent);
+    }
+    .login-logo-icon svg { width: 1.4rem; height: 1.4rem; }
+    .login-logo-text { font-family: var(--font-sans); font-size: 1.05rem; font-weight: 700; color: var(--foreground); letter-spacing: 0.06em; text-transform: uppercase; }
+    .login-subtitle { text-align: center; color: var(--muted-foreground); font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 2rem; }
+    .error-msg {
+      background: var(--destructive-soft);
+      border: 1px solid rgba(178,58,46,0.3);
+      color: var(--destructive);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 1rem;
+      font-size: 0.845rem;
+      margin-bottom: 1rem;
+      display: none;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .demo-hint {
+      background: var(--secondary-soft);
+      border: 1px solid var(--secondary-soft-strong);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 1rem;
+      font-size: 0.8rem;
+      color: var(--muted-foreground);
+      margin-bottom: 1.5rem;
+      text-align: center;
+      line-height: 1.6;
+    }
+    .demo-hint strong { color: var(--secondary); font-weight: 700; font-family: var(--font-mono); }
+    .form-input {
+      width: 100%;
+      padding: 0.65rem 0.875rem;
+      background: var(--input);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--foreground);
+      font-size: 0.875rem;
+      font-family: inherit;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      outline: none;
+    }
+    .form-input:focus { border-color: var(--secondary); box-shadow: 0 0 0 3px var(--secondary-soft); }
+    .form-input::placeholder { color: var(--ink-faint); }
+    .login-footer-link { font-size: 0.8rem; color: var(--muted-foreground); transition: color 0.15s; }
+    .login-footer-link:hover { color: var(--secondary); }
+  </style>
+</head>
+<body>
+  <div class="login-page">
+    <div class="login-page-stripe"></div>
+    <div class="login-card">
+      <div class="login-logo">
+        <div class="login-logo-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.3a7.5 7.5 0 1 1 2.5 5.6"/><path d="M4.2 16.6v-4.3h4.3"/></svg>
+        </div>
+        <span class="login-logo-text">CASH REFUND</span>
+      </div>
+      <p class="login-subtitle" data-i18n="admin.panel">Admin Panel — Secure Access</p>
+
+      <div class="demo-hint">
+        Demo: <strong>admin</strong> / <strong>admin123</strong>
+      </div>
+
+      <div class="error-msg" id="error-msg">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+        <span data-i18n="msg.error.generic">Invalid credentials. Please try again.</span>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" data-i18n="form.username">Username</label>
+        <input class="form-input" id="username" type="text" data-i18n-placeholder="form.username" placeholder="Username" autocomplete="username" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" data-i18n="form.password">Password</label>
+        <input class="form-input" id="password" type="password" data-i18n-placeholder="form.password" placeholder="Password" autocomplete="current-password" />
+      </div>
+      <button class="btn btn-primary w-full" onclick="handleLogin()" style="margin-top:0.5rem;padding:0.75rem;font-size:0.9rem;">
+        <span data-i18n="btn.login">Sign In to Admin Panel</span>
+      </button>
+
+      <div style="margin-top:1.5rem;text-align:center;">
+        <a href="../main/index.html" class="login-footer-link" data-i18n="admin.view.site">← Back to main site</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="../shared/data.js"></script>
+  <script src="../shared/i18n.js"></script>
+  <script src="js/admin.js"></script>
+  <script>
+  function handleLogin() {
+    const username = document.getElementById('username').value;
+    const password = document.getElementById('password').value;
+    const errorMsg = document.getElementById('error-msg');
+
+    if ((username === 'admin' && password === 'admin123') ||
+        (username === 'administrator' && password === 'admin123')) {
+      sessionStorage.setItem('admin-authenticated', '1');
+      sessionStorage.setItem('admin-user', username);
+      Toast.success(typeof I18n !== 'undefined' ? I18n.t('admin.welcome') : 'Welcome back!');
+      setTimeout(() => { window.location.href = 'admin-dashboard.html'; }, 500);
+    } else {
+      errorMsg.style.display = 'flex';
+      document.getElementById('password').value = '';
+    }
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter') handleLogin();
+  });
+
+  if (sessionStorage.getItem('admin-authenticated')) {
+    window.location.href = 'admin-dashboard.html';
+  }
+  </script>
+</body>
+</html>

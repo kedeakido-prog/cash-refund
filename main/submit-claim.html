@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Submit Your Claim &mdash; CASH REFUND</title>
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Validation States ───────────────────────────────────────────────── */
+    .form-input.is-invalid,
+    .form-textarea.is-invalid,
+    .form-select.is-invalid {
+      border-color: #ef4444 !important;
+      box-shadow: 0 0 0 3px rgba(239,68,68,0.12) !important;
+      animation: shake 0.35s ease;
+    }
+    .form-input.is-valid,
+    .form-textarea.is-valid,
+    .form-select.is-valid {
+      border-color: #10b981 !important;
+      box-shadow: 0 0 0 3px rgba(16,185,129,0.10) !important;
+    }
+    .field-error {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.78rem;
+      color: #ef4444;
+      font-weight: 500;
+      margin-top: 0.35rem;
+      animation: fadeInDown 0.2s ease;
+    }
+    .field-error svg { flex-shrink: 0; }
+
+    /* ── Step-level error banner ─────────────────────────────────────────── */
+    .step-error-banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      background: rgba(239,68,68,0.07);
+      border: 1.5px solid rgba(239,68,68,0.3);
+      border-left: 4px solid #ef4444;
+      border-radius: var(--radius);
+      padding: 0.875rem 1rem;
+      margin-bottom: 1.25rem;
+      animation: fadeInDown 0.25s ease;
+    }
+    .step-error-banner svg { flex-shrink:0; color:#ef4444; margin-top:1px; }
+    .step-error-banner p { font-size:0.875rem; font-weight:600; color:#ef4444; margin:0; }
+
+    /* ── Upload area validation ───────────────────────────────────────────── */
+    .upload-area.is-invalid {
+      border-color: #ef4444 !important;
+      background: rgba(239,68,68,0.04) !important;
+      animation: shake 0.35s ease;
+    }
+
+    /* ── Step circle states ──────────────────────────────────────────────── */
+    .step-circle.done-success {
+      background: linear-gradient(135deg, #10b981, #059669) !important;
+    }
+    .step-circle.done-success svg { color: white; }
+
+    /* ── Field icon wrapper (for inline success/error icons) ─────────────── */
+    .input-wrap { position: relative; }
+    .input-wrap .field-icon {
+      position: absolute;
+      right: 0.75rem;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    .input-wrap .form-input,
+    .input-wrap .form-select { padding-right: 2.25rem; }
+
+    /* ── Real-time success indicator ─────────────────────────────────────── */
+    .field-success-msg {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.78rem;
+      color: #10b981;
+      font-weight: 500;
+      margin-top: 0.35rem;
+      animation: fadeIn 0.2s ease;
+    }
+
+    /* ── Confirmation summary ─────────────────────────────────────────────── */
+    .summary-section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 1rem;
+    }
+    .summary-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.875rem 1.25rem;
+      background: rgba(37,99,235,0.04);
+      border-bottom: 1px solid var(--border);
+    }
+    .summary-header h3 {
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: var(--secondary);
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .summary-edit-btn {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--secondary);
+      background: none;
+      border: 1px solid var(--secondary);
+      border-radius: var(--radius);
+      padding: 0.2rem 0.6rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+    .summary-edit-btn:hover { background: var(--secondary); color: white; }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: 0.625rem 1.25rem;
+      border-bottom: 1px solid rgba(0,0,0,0.04);
+      gap: 1rem;
+    }
+    .summary-row:last-child { border-bottom: none; }
+    .summary-key { font-size: 0.82rem; color: var(--muted-foreground); flex-shrink: 0; }
+    .summary-val { font-size: 0.82rem; font-weight: 600; color: var(--foreground); text-align: right; }
+
+    /* ── Navigation buttons ──────────────────────────────────────────────── */
+    .form-nav {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-top: 1.75rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border);
+    }
+    .btn-prev {
+      display: flex; align-items: center; gap: 0.4rem;
+      padding: 0.75rem 1.5rem;
+    }
+    .btn-next {
+      display: flex; align-items: center; gap: 0.4rem;
+      padding: 0.75rem 2rem;
+      min-width: 10rem;
+      justify-content: center;
+    }
+
+    /* ── File preview grid ───────────────────────────────────────────────── */
+    .file-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+    .file-item {
+      position: relative;
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1.5px solid var(--border);
+      background: var(--muted);
+    }
+    .file-item img {
+      width: 100%;
+      height: 5.5rem;
+      object-fit: cover;
+      display: block;
+    }
+    .file-remove {
+      position: absolute;
+      top: 0.3rem;
+      right: 0.3rem;
+      width: 1.4rem;
+      height: 1.4rem;
+      border-radius: 50%;
+      background: rgba(239,68,68,0.9);
+      color: white;
+      border: none;
+      font-size: 0.9rem;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .file-info { padding: 0.4rem 0.5rem; }
+    .file-name { font-size: 0.7rem; font-weight: 600; color: var(--foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .file-size { font-size: 0.65rem; color: var(--muted-foreground); }
+
+    /* ── Step progress label ─────────────────────────────────────────────── */
+    .step-progress-label {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted-foreground);
+      margin-bottom: 1.5rem;
+      font-weight: 500;
+    }
+    .step-progress-label strong { color: var(--secondary); }
+
+    /* ── Required asterisk ───────────────────────────────────────────────── */
+    .required-star { color: #ef4444; margin-left: 2px; }
+
+    /* ── Animations ──────────────────────────────────────────────────────── */
+    @keyframes shake {
+      0%,100% { transform: translateX(0); }
+      20% { transform: translateX(-5px); }
+      40% { transform: translateX(5px); }
+      60% { transform: translateX(-3px); }
+      80% { transform: translateX(3px); }
+    }
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes stepFadeIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .step-content { animation: stepFadeIn 0.3s ease; }
+
+    /* ── Progress bar on stepper ─────────────────────────────────────────── */
+    .stepper-wrap {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem 1.5rem 1rem;
+      margin-bottom: 1.75rem;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    }
+
+    /* ── Success state icon ──────────────────────────────────────────────── */
+    .success-icon {
+      width: 4.5rem;
+      height: 4.5rem;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #10b981, #059669);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1.5rem;
+      color: white;
+      box-shadow: 0 8px 24px rgba(16,185,129,0.35);
+      animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    @keyframes popIn {
+      from { transform: scale(0); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    /* Mobile */
+    @media (max-width: 540px) {
+      .step-label { display: none; }
+      .btn-prev, .btn-next { padding: 0.75rem 1rem; min-width: unset; }
+      .form-nav { gap: 0.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="container">
+      <div class="nav-inner">
+        <a href="index.html" class="nav-logo"><div class="nav-logo-icon"><img src="assets/images/brand/logo-icon.png" alt="Cash Refund logo"></div><span class="nav-logo-text">CASH REFUND</span></a>
+        <div class="nav-links">
+          <a href="index.html" class="nav-link"><span data-i18n="nav.home">Home</span></a>
+          <a href="about.html" class="nav-link"><span data-i18n="nav.about">About Us</span></a>
+          <a href="services.html" class="nav-link"><span data-i18n="nav.services">Services</span></a>
+          <a href="how-it-works.html" class="nav-link"><span data-i18n="nav.how">How It Works</span></a>
+          <a href="pricing.html" class="nav-link"><span data-i18n="nav.pricing">Pricing</span></a>
+          <a href="blog.html" class="nav-link"><span data-i18n="nav.blog">Blog</span></a>
+          <a href="index.html#faq" class="nav-link"><span data-i18n="nav.faq">FAQ</span></a>
+          <a href="contact.html" class="nav-link"><span data-i18n="nav.contact">Contact</span></a>
+        </div>
+        <div class="nav-actions">
+          <button class="theme-toggle" aria-label="Toggle theme"><span class="theme-toggle-icon"></span></button>
+          <div class="nav-cta">
+            <a href="submit-claim.html" class="btn btn-primary btn-sm"><span data-i18n="nav.submit">Submit Claim</span></a>
+            <a href="track-claim.html" class="btn btn-outline btn-sm"><span data-i18n="nav.track">Track Claim</span></a>
+          </div>
+          <button class="hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+        </div>
+      </div>
+      <div class="mobile-menu" id="mobile-menu">
+        <a href="index.html" class="nav-link"><span data-i18n="nav.home">Home</span></a>
+        <a href="about.html" class="nav-link"><span data-i18n="nav.about">About Us</span></a>
+        <a href="services.html" class="nav-link"><span data-i18n="nav.services">Services</span></a>
+        <a href="how-it-works.html" class="nav-link"><span data-i18n="nav.how">How It Works</span></a>
+        <a href="pricing.html" class="nav-link"><span data-i18n="nav.pricing">Pricing</span></a>
+        <a href="blog.html" class="nav-link"><span data-i18n="nav.blog">Blog</span></a>
+        <a href="index.html#faq" class="nav-link"><span data-i18n="nav.faq">FAQ</span></a>
+        <a href="contact.html" class="nav-link"><span data-i18n="nav.contact">Contact</span></a>
+        <div class="mobile-menu-actions">
+          <a href="submit-claim.html" class="btn btn-primary w-full" style="justify-content:center"><span data-i18n="nav.submit">Submit Claim</span></a>
+          <a href="track-claim.html" class="btn btn-outline w-full" style="justify-content:center"><span data-i18n="nav.track">Track Claim</span></a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div style="min-height:100vh;background:linear-gradient(to bottom,var(--background),var(--background),rgba(226,232,240,0.2));padding-top:6rem;padding-bottom:4rem;">
+    <div style="max-width:48rem;margin:0 auto;padding:0 1rem;" id="main-content"></div>
+  </div>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <p>&copy; 2026 CASH REFUND. All rights reserved.</p>
+        <div class="footer-legal">
+          <a href="privacy.html"><span data-i18n="footer.privacy">Privacy Policy</span></a>
+          <a href="terms.html"><span data-i18n="footer.terms">Terms &amp; Conditions</span></a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+  <script src="../shared/pdf-fill.js"></script>
+  <script src="../shared/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+  document.addEventListener('DOMContentLoaded', () => {
+
+    // ═══════════════════════════════════════════════════════════════
+    // STATE
+    // ═══════════════════════════════════════════════════════════════
+    let currentStep = 1;
+    let completedSteps = new Set(); // steps that have passed validation
+    let uploadedFiles = [];
+    let claimId = '';
+    let submittedPDFData = null;
+
+    const formData = {
+      firstName: '', lastName: '', email: '', phone: '', country: '', address: '',
+      merchant: '', orderNumber: '', purchaseAmount: '', refundType: '', purchaseDate: '', description: ''
+    };
+
+    // ═══════════════════════════════════════════════════════════════
+    // SVG ICONS
+    // ═══════════════════════════════════════════════════════════════
+    const ICONS = {
+      user:    `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
+      file:    `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>`,
+      upload:  `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>`,
+      check:   `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
+      checkSm: `<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
+      xSm:     `<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>`,
+      alertSm: `<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`,
+      prev:    `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>`,
+      next:    `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>`,
+      edit:    `<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>`,
+      uploadLg:`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>`,
+      dl:      `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="8 17 12 21 16 17"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.88 18.09A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.29"/></svg>`,
+    };
+
+    // ═══════════════════════════════════════════════════════════════
+    // VALIDATION RULES
+    // ═══════════════════════════════════════════════════════════════
+    const VALIDATORS = {
+      // Step 1 fields
+      firstName:     v => v.trim().length >= 2        || I18n.t('valid.min2'),
+      lastName:      v => v.trim().length >= 2        || I18n.t('valid.min2'),
+      email:         v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) || I18n.t('valid.email'),
+      phone:         v => /^\+?[\d\s\-().]{7,20}$/.test(v.trim())     || I18n.t('valid.phone'),
+      country:       v => v.trim().length >= 2        || I18n.t('valid.required'),
+      address:       v => v.trim().length >= 5        || I18n.t('valid.min5'),
+      // Step 2 fields
+      merchant:      v => v.trim().length >= 2        || I18n.t('valid.required'),
+      orderNumber:   v => v.trim().length >= 3        || I18n.t('valid.required'),
+      purchaseAmount:v => (parseFloat(v) > 0)         || I18n.t('valid.amount'),
+      refundType:    v => v !== ''                     || I18n.t('valid.select.type'),
+      purchaseDate:  v => v !== ''                     || I18n.t('valid.required'),
+      description:   v => v.trim().length >= 20       || I18n.t('valid.min20'),
+    };
+
+    const STEP_FIELDS = {
+      1: ['firstName','lastName','email','phone','country','address'],
+      2: ['merchant','orderNumber','purchaseAmount','refundType','purchaseDate','description'],
+    };
+
+    // ═══════════════════════════════════════════════════════════════
+    // VALIDATION HELPERS
+    // ═══════════════════════════════════════════════════════════════
+    function validateField(name, value) {
+      const rule = VALIDATORS[name];
+      if (!rule) return null; // no rule = optional
+      const result = rule(value);
+      return result === true ? null : result;
+    }
+
+    function showFieldError(el, message) {
+      el.classList.remove('is-valid');
+      el.classList.add('is-invalid');
+      // Remove existing error
+      const existing = el.parentElement.querySelector('.field-error');
+      if (existing) existing.remove();
+      const err = document.createElement('div');
+      err.className = 'field-error';
+      err.innerHTML = `${ICONS.xSm} ${message}`;
+      el.parentElement.appendChild(err);
+    }
+
+    function showFieldSuccess(el) {
+      el.classList.remove('is-invalid');
+      el.classList.add('is-valid');
+      const existing = el.parentElement.querySelector('.field-error');
+      if (existing) existing.remove();
+    }
+
+    function clearFieldState(el) {
+      el.classList.remove('is-invalid','is-valid');
+      const existing = el.parentElement.querySelector('.field-error');
+      if (existing) existing.remove();
+    }
+
+    function validateStep(stepNum, silent = false) {
+      const fields = STEP_FIELDS[stepNum];
+      if (!fields) return true;
+
+      collectFormData();
+      let firstInvalid = null;
+      let hasErrors = false;
+
+      fields.forEach(name => {
+        const el = document.getElementById(name);
+        if (!el) return;
+        const err = validateField(name, formData[name]);
+        if (err) {
+          hasErrors = true;
+          if (!silent) {
+            showFieldError(el, err);
+            if (!firstInvalid) firstInvalid = el;
+          }
+        } else {
+          if (!silent) showFieldSuccess(el);
+        }
+      });
+
+      if (!silent && firstInvalid) {
+        firstInvalid.focus();
+      }
+
+      return !hasErrors;
+    }
+
+    function validateStep3(silent = false) {
+      collectFormData();
+      // Description required
+      const descEl = document.getElementById('description');
+      let hasErrors = false;
+
+      if (descEl) {
+        const err = validateField('description', formData.description);
+        if (err) {
+          hasErrors = true;
+          if (!silent) { showFieldError(descEl, err); descEl.focus(); }
+        } else {
+          if (!silent) showFieldSuccess(descEl);
+        }
+      }
+
+      // At least 1 file required
+      if (uploadedFiles.length === 0) {
+        hasErrors = true;
+        if (!silent) {
+          const ua = document.querySelector('.upload-area');
+          if (ua) ua.classList.add('is-invalid');
+          const uploadErr = document.getElementById('upload-error');
+          if (uploadErr) {
+            uploadErr.style.display = 'flex';
+            uploadErr.innerHTML = `${ICONS.xSm} At least one supporting document must be uploaded`;
+          }
+        }
+      }
+
+      return !hasErrors;
+    }
+
+    // ═══════════════════════════════════════════════════════════════
+    // COLLECT FORM DATA
+    // ═══════════════════════════════════════════════════════════════
+    function collectFormData() {
+      document.querySelectorAll('.form-input, .form-textarea, .form-select').forEach(el => {
+        if (el.name && formData.hasOwnProperty(el.name)) {
+          formData[el.name] = el.value;
+        }
+      });
+    }
+
+    // ═══════════════════════════════════════════════════════════════
+    // STEPPER RENDERER
+    // ═══════════════════════════════════════════════════════════════
+    const STEP_CONFIG = [
+      { number: 1, title: I18n.t('claim.step.personal'), icon: ICONS.user },
+      { number: 2, title: I18n.t('claim.step.details'), icon: ICONS.file },
+      { number: 3, title: I18n.t('claim.step.evidence'),      icon: ICONS.upload },
+      { number: 4, title: I18n.t('claim.step.confirm'),  icon: ICONS.check },
+    ];
+
+    function renderStepper() {
+      let html = '<div class="stepper">';
+      STEP_CONFIG.forEach((s, i) => {
+        const isDone   = completedSteps.has(s.number);
+        const isActive = currentStep === s.number;
+        let circleClass = isDone ? 'done done-success' : isActive ? 'active' : 'inactive';
+        html += `
+          <div class="step-item">
+            <div class="step-circle ${circleClass}">${isDone ? ICONS.check : s.icon}</div>
+            <div class="step-label" style="${isActive ? 'color:var(--secondary);font-weight:700;' : isDone ? 'color:#10b981;' : ''}">${s.title}</div>
+          </div>`;
+        if (i < STEP_CONFIG.length - 1) {
+          html += `<div class="step-line ${isDone ? 'done' : 'pending'}"></div>`;
+        }
+      });
+      html += '</div>';
+      html += `<div class="step-progress-label">Step <strong>${currentStep}</strong> / <strong>4</strong> &mdash; ${STEP_CONFIG[currentStep-1].title}</div>`;
+      return `<div class="stepper-wrap">${html}</div>`;
+    }
+
+    // ═══════════════════════════════════════════════════════════════
+    // REAL-TIME VALIDATION BINDING
+    // ═══════════════════════════════════════════════════════════════
+    function bindRealTimeValidation(stepNum) {
+      const fields = STEP_FIELDS[stepNum] || [];
+      fields.forEach(name => {
+        const el = document.getElementById(name);
+        if (!el) return;
+
+        const validate = () => {
+          const val = el.value;
+          const err = validateField(name, val);
+          if (err) {
+            showFieldError(el, err);
+          } else {
+            showFieldSuccess(el);
+          }
+        };
+
+        // Validate on blur (when user leaves field)
+        el.addEventListener('blur', validate, { once: false });
+
+        // Validate on input (after first blur or if already invalid)
+        el.addEventListener('input', () => {
+          if (el.classList.contains('is-invalid') || el.classList.contains('is-valid')) {
+            validate();
+          }
+        });
+      });
+    }
+
+    // ═══════════════════════════════════════════════════════════════
+    // STEP RENDERERS
+    // ═══════════════════════════════════════════════════════════════
+    function req() { return `<span class="required-star">*</span>`; }
+
+    function renderStep1() {
+      return `
+        <div class="card step-content" style="margin-bottom:0;">
+          <div class="card-header">
+            <h2 class="card-title">Personal Information</h2>
+            <p class="card-description">Tell us about yourself &mdash; all fields marked ${req()} are required</p>
+          </div>
+          <div class="card-content">
+            <div id="step-error-banner"></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+              <div class="form-group">
+                <label class="form-label" for="firstName">First Name ${req()}</label>
+                <div class="input-wrap">
+                  <input class="form-input" id="firstName" name="firstName"
+                    placeholder="John" value="${escHtml(formData.firstName)}"
+                    autocomplete="given-name" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="lastName">Last Name ${req()}</label>
+                <div class="input-wrap">
+                  <input class="form-input" id="lastName" name="lastName"
+                    placeholder="Anderson" value="${escHtml(formData.lastName)}"
+                    autocomplete="family-name" />
+                </div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="email">Email Address ${req()}</label>
+              <div class="input-wrap">
+                <input class="form-input" id="email" name="email" type="email"
+                  placeholder="john@example.com" value="${escHtml(formData.email)}"
+                  autocomplete="email" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="phone">Phone Number ${req()}</label>
+              <div class="input-wrap">
+                <input class="form-input" id="phone" name="phone" type="tel"
+                  placeholder="+1 (555) 123-4567" value="${escHtml(formData.phone)}"
+                  autocomplete="tel" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="country">Country ${req()}</label>
+              <div class="input-wrap">
+                <input class="form-input" id="country" name="country"
+                  placeholder="United States" value="${escHtml(formData.country)}"
+                  autocomplete="country-name" />
+              </div>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" for="address">Address ${req()}</label>
+              <div class="input-wrap">
+                <input class="form-input" id="address" name="address"
+                  placeholder="123 Main Street, City, State, ZIP"
+                  value="${escHtml(formData.address)}"
+                  autocomplete="street-address" />
+              </div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function renderStep2() {
+      const refundTypes = [
+        { value:'shipment_delay', label:'Shipment Delay' },
+        { value:'lost_package',   label:'Lost Package' },
+        { value:'return_refund',  label:'Return / Refund' },
+        { value:'ecommerce',      label:'E-Commerce Refund' },
+        { value:'vat',            label:'VAT Tax Refund' },
+        { value:'travel',         label:'Travel Refund' },
+        { value:'chargeback',     label:'Chargeback' },
+        { value:'consumer',       label:'Consumer Protection' },
+      ];
+      const typeOptions = refundTypes.map(t =>
+        `<option value="${t.value}" ${formData.refundType===t.value ? 'selected' : ''}>${t.label}</option>`
+      ).join('');
+
+      return `
+        <div class="card step-content" style="margin-bottom:0;">
+          <div class="card-header">
+            <h2 class="card-title">Claim Details</h2>
+            <p class="card-description">Information about your purchase &mdash; all fields marked ${req()} are required</p>
+          </div>
+          <div class="card-content">
+            <div id="step-error-banner"></div>
+            <div class="form-group">
+              <label class="form-label" for="merchant">Merchant Name ${req()}</label>
+              <div class="input-wrap">
+                <input class="form-input" id="merchant" name="merchant"
+                  placeholder="Amazon, eBay, Shein, etc."
+                  value="${escHtml(formData.merchant)}" />
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+              <div class="form-group">
+                <label class="form-label" for="orderNumber">Order Number ${req()}</label>
+                <div class="input-wrap">
+                  <input class="form-input" id="orderNumber" name="orderNumber"
+                    placeholder="Order ID or tracking #"
+                    value="${escHtml(formData.orderNumber)}" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="purchaseDate">Purchase Date ${req()}</label>
+                <div class="input-wrap">
+                  <input class="form-input" id="purchaseDate" name="purchaseDate"
+                    type="date" value="${escHtml(formData.purchaseDate)}" />
+                </div>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+              <div class="form-group">
+                <label class="form-label" for="purchaseAmount">Claim Amount ${req()}</label>
+                <div class="input-wrap" style="position:relative;">
+                  <span style="position:absolute;left:0.875rem;top:50%;transform:translateY(-50%);color:var(--muted-foreground);font-weight:600;pointer-events:none;">$</span>
+                  <input class="form-input" id="purchaseAmount" name="purchaseAmount"
+                    type="number" min="0.01" step="0.01"
+                    placeholder="0.00" value="${escHtml(formData.purchaseAmount)}"
+                    style="padding-left:1.75rem;" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="refundType">Refund Type ${req()}</label>
+                <select class="form-select" id="refundType" name="refundType">
+                  <option value="">Select refund type</option>
+                  ${typeOptions}
+                </select>
+              </div>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" for="description">Describe Your Claim ${req()}</label>
+              <textarea class="form-textarea" id="description" name="description"
+                rows="5"
+                placeholder="Describe what happened with your order, including dates, tracking info, and any communication with the merchant. Minimum 20 characters."
+                >${escHtml(formData.description)}</textarea>
+              <div id="desc-counter" style="font-size:0.75rem;color:var(--muted-foreground);text-align:right;margin-top:0.25rem;">
+                ${formData.description.length} / 20+ characters required
+              </div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function renderStep3() {
+      const filesHtml = uploadedFiles.length > 0 ? `
+        <div style="margin-top:1.25rem;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.75rem;">
+            <h4 style="font-weight:700;color:var(--primary);font-size:0.875rem;">
+              Uploaded Files <span style="background:var(--secondary);color:white;border-radius:999px;padding:0.1rem 0.5rem;font-size:0.75rem;margin-left:0.35rem;">${uploadedFiles.length}</span>
+            </h4>
+            <button onclick="clearAllFiles()" style="font-size:0.75rem;color:#ef4444;background:none;border:none;cursor:pointer;font-weight:600;">Remove All</button>
+          </div>
+          <div class="file-grid">
+            ${uploadedFiles.map((f, i) => `
+              <div class="file-item">
+                <img src="${URL.createObjectURL(f)}" alt="${escHtml(f.name)}" />
+                <button class="file-remove" onclick="removeFile(${i})" aria-label="Remove">&times;</button>
+                <div class="file-info">
+                  <div class="file-name">${escHtml(f.name)}</div>
+                  <div class="file-size">${(f.size/1024).toFixed(1)} KB</div>
+                </div>
+              </div>`).join('')}
+          </div>
+        </div>` : '';
+
+      return `
+        <div class="card step-content" style="margin-bottom:0;">
+          <div class="card-header">
+            <h2 class="card-title">Description &amp; Evidence</h2>
+            <p class="card-description">Describe your issue and upload supporting documents</p>
+          </div>
+          <div class="card-content">
+            <div id="step-error-banner"></div>
+            <div class="form-group">
+              <label class="form-label" for="description">
+                Describe Your Claim ${req()}
+                <span style="font-weight:400;color:var(--muted-foreground);margin-left:4px;">(20+ characters)</span>
+              </label>
+              <textarea class="form-textarea" id="description" name="description"
+                rows="5"
+                placeholder="Include details like dates, order information, what went wrong, and what outcome you expect..."
+                >${escHtml(formData.description)}</textarea>
+              <div id="desc-counter" style="font-size:0.75rem;color:var(--muted-foreground);text-align:right;margin-top:0.25rem;">
+                ${formData.description.length} / 20+ characters required
+              </div>
+            </div>
+
+            <div style="border-top:1px solid var(--border);padding-top:1.5rem;">
+              <label class="form-label" style="font-size:0.9375rem;">
+                Upload Evidence ${req()}
+              </label>
+              <p style="font-size:0.8rem;color:var(--muted-foreground);margin-bottom:1rem;">
+                Upload screenshots, photos, or receipts. Supported: JPG, PNG, GIF, PDF &mdash; max 5MB per file.
+                <strong style="color:var(--primary);">At least 1 file required.</strong>
+              </p>
+              <div class="upload-area" id="upload-area" onclick="document.getElementById('file-input').click()">
+                <div class="upload-icon" style="color:var(--secondary);margin-bottom:0.5rem;">${ICONS.uploadLg}</div>
+                <div class="upload-title">Click to upload or drag &amp; drop</div>
+                <div class="upload-desc" style="margin-top:0.25rem;">JPG, PNG, GIF, PDF &mdash; up to 5MB each</div>
+                <input type="file" id="file-input" multiple
+                  accept="image/*,application/pdf"
+                  style="display:none;" onchange="handleFileUpload(event)" />
+              </div>
+              <div id="upload-error" class="field-error" style="display:none;margin-top:0.5rem;"></div>
+              ${filesHtml}
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function renderStep4() {
+      const refundLabels = {
+        shipment_delay:'Shipment Delay', lost_package:'Lost Package',
+        return_refund:'Return / Refund', ecommerce:'E-Commerce Refund',
+        vat:'VAT Tax Refund', travel:'Travel Refund',
+        chargeback:'Chargeback', consumer:'Consumer Protection'
+      };
+      const typeName = refundLabels[formData.refundType] || '-';
+
+      const summarySection = (title, icon, stepNum, rows) => `
+        <div class="summary-section">
+          <div class="summary-header">
+            <h3>${icon} ${title}</h3>
+            <button class="summary-edit-btn" onclick="goToStep(${stepNum})">${ICONS.edit} Edit</button>
+          </div>
+          ${rows.map(([k,v]) => `
+            <div class="summary-row">
+              <span class="summary-key">${k}</span>
+              <span class="summary-val">${v || '<span style="color:var(--muted-foreground);font-style:italic;">—</span>'}</span>
+            </div>`).join('')}
+        </div>`;
+
+      const checkGreenSVG = `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><polyline points="20 6 9 17 4 12"/></svg>`;
+
+      return `
+        <div class="step-content">
+          <div id="step-error-banner"></div>
+
+          <div style="background:rgba(16,185,129,0.07);border:1.5px solid rgba(16,185,129,0.25);border-radius:var(--radius);padding:1rem 1.25rem;display:flex;align-items:center;gap:0.75rem;margin-bottom:1.5rem;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            <div>
+              <p style="font-weight:700;color:#10b981;font-size:0.875rem;margin:0 0 0.15rem;">All steps complete!</p>
+              <p style="font-size:0.8rem;color:var(--muted-foreground);margin:0;">Review your information below before submitting.</p>
+            </div>
+          </div>
+
+          ${summarySection('Personal Information', ICONS.user, 1, [
+            ['Full Name',    `${formData.firstName} ${formData.lastName}`],
+            ['Email',        formData.email],
+            ['Phone',        formData.phone],
+            ['Country',      formData.country],
+            ['Address',      formData.address],
+          ])}
+
+          ${summarySection('Claim Details', ICONS.file, 2, [
+            ['Merchant',     formData.merchant],
+            ['Order Number', formData.orderNumber],
+            ['Purchase Date',formData.purchaseDate],
+            ['Claim Amount', formData.purchaseAmount ? '$'+parseFloat(formData.purchaseAmount).toFixed(2) : ''],
+            ['Refund Type',  typeName],
+            ['Description',  formData.description.length > 80 ? formData.description.slice(0,80)+'…' : formData.description],
+          ])}
+
+          <div class="summary-section">
+            <div class="summary-header">
+              <h3>${ICONS.upload} Evidence Documents</h3>
+              <button class="summary-edit-btn" onclick="goToStep(3)">${ICONS.edit} Edit</button>
+            </div>
+            <div class="summary-row">
+              <span class="summary-key">Files Uploaded</span>
+              <span class="summary-val" style="color:#10b981;font-weight:700;">${uploadedFiles.length} file(s) ready</span>
+            </div>
+            ${uploadedFiles.map(f => `
+              <div class="summary-row">
+                <span class="summary-key" style="font-size:0.75rem;">${escHtml(f.name)}</span>
+                <span class="summary-val" style="color:var(--muted-foreground);font-size:0.75rem;">${(f.size/1024).toFixed(1)} KB</span>
+              </div>`).join('')}
+          </div>
+
+          <div style="background:rgba(37,99,235,0.05);border:1.5px solid rgba(37,99,235,0.15);border-radius:var(--radius);padding:1rem 1.25rem;display:flex;align-items:flex-start;gap:0.75rem;margin-top:1rem;">
+            <span style="color:var(--secondary);margin-top:1px;">${checkGreenSVG}</span>
+            <p style="font-size:0.82rem;color:var(--foreground);margin:0;line-height:1.6;">
+              By submitting this claim, you confirm the information provided is accurate and agree to our
+              <a href="terms.html" style="color:var(--secondary);font-weight:600;"><span data-i18n="footer.terms">Terms &amp; Conditions</span></a> and
+              <a href="privacy.html" style="color:var(--secondary);font-weight:600;"><span data-i18n="footer.privacy">Privacy Policy</span></a>.
+            </p>
+          </div>
+        </div>`;
+    }
+
+    // ═══════════════════════════════════════════════════════════════
+    // SUCCESS SCREEN
+    // ═══════════════════════════════════════════════════════════════
+    function renderSuccess() {
+      submittedPDFData = PDFFiller.buildPDFData(formData, {
+        claimId: claimId, decision: 'APPROVED', status: 'Pending'
+      });
+
+      document.getElementById('main-content').innerHTML = `
+        <div style="text-align:center;padding:2.5rem 0;" class="step-content">
+          <div class="success-icon">${ICONS.check}</div>
+          <h1 style="font-size:2rem;font-weight:800;color:var(--primary);margin-bottom:0.75rem;">Claim Submitted!</h1>
+          <p style="color:var(--muted-foreground);font-size:1rem;margin-bottom:2rem;">Your claim has been received and is now being processed.</p>
+
+          <div class="card" style="margin-bottom:1.5rem;text-align:left;">
+            <div class="card-header"><h2 class="card-title">Claim Reference</h2></div>
+            <div class="card-content">
+              <div style="background:rgba(226,232,240,0.4);padding:1.25rem;border-radius:var(--radius);margin-bottom:1rem;text-align:center;">
+                <p style="font-size:0.8rem;color:var(--muted-foreground);margin-bottom:0.35rem;">Your Claim ID</p>
+                <p style="font-size:1.75rem;font-weight:800;color:var(--secondary);letter-spacing:0.03em;">${claimId}</p>
+              </div>
+              <p style="font-size:0.85rem;color:var(--muted-foreground);">
+                A confirmation email has been sent to <strong>${escHtml(formData.email)}</strong>.<br/>
+                Evidence files submitted: <strong>${uploadedFiles.length} file(s)</strong>
+              </p>
+              <div style="margin-top:1.25rem;padding-top:1.25rem;border-top:1px solid var(--border);">
+                <p style="font-weight:700;color:var(--primary);margin-bottom:0.5rem;">Official Refund Confirmation Document</p>
+                <p style="font-size:0.82rem;color:var(--muted-foreground);margin-bottom:1rem;">Download your official CASH REFUND confirmation PDF with all your claim details pre-filled.</p>
+                <button id="download-pdf-btn" class="btn btn-primary" style="width:100%;justify-content:center;display:flex;align-items:center;gap:0.6rem;">
+                  ${ICONS.dl} Download Official PDF Confirmation
+                </button>
+                <p id="pdf-status" style="font-size:0.8rem;color:var(--muted-foreground);margin-top:0.5rem;min-height:1.2rem;text-align:center;"></p>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:0.75rem;align-items:center;">
+            <a href="track-claim.html" class="btn btn-primary btn-lg" style="width:100%;justify-content:center;">Track My Claim</a>
+            <a href="index.html" class="btn btn-outline btn-lg" style="width:100%;justify-content:center;">Return to Home</a>
+          </div>
+        </div>`;
+
+      document.getElementById('download-pdf-btn').addEventListener('click', async () => {
+        const btn = document.getElementById('download-pdf-btn');
+        const status = document.getElementById('pdf-status');
+        btn.disabled = true; btn.style.opacity = '0.7';
+        status.textContent = 'Generating your confirmation PDF...';
+        status.style.color = 'var(--muted-foreground)';
+        try {
+          await PDFFiller.fillAndDownload(submittedPDFData);
+          status.textContent = 'PDF downloaded successfully!';
+          status.style.color = '#10b981';
+        } catch (err) {
+          status.textContent = 'Download failed. Please try again.';
+          status.style.color = '#ef4444';
+        } finally {
+          btn.disabled = false; btn.style.opacity = '1';
+        }
+      });
+    }
+
+    // ═══════════════════════════════════════════════════════════════
+    // SHOW ERROR BANNER
+    // ═══════════════════════════════════════════════════════════════
+    function showStepErrorBanner(message) {
+      const el = document.getElementById('step-error-banner');
+      if (!el) return;
+      el.innerHTML = `
+        <div class="step-error-banner">
+          ${ICONS.alertSm}
+          <p>${message}</p>
+        </div>`;
+      el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function clearStepErrorBanner() {
+      const el = document.getElementById('step-error-banner');
+      if (el) el.innerHTML = '';
+    }
+
+    // ═══════════════════════════════════════════════════════════════
+    // MAIN RENDER
+    // ═══════════════════════════════════════════════════════════════
+    function render() {
+      let stepHtml = '';
+      if (currentStep === 1)      stepHtml = renderStep1();
+      else if (currentStep === 2) stepHtml = renderStep2();
+      else if (currentStep === 3) stepHtml = renderStep3();
+      else if (currentStep === 4) stepHtml = renderStep4();
+
+      const isFirst  = currentStep === 1;
+      const isLast   = currentStep === 4;
+      const submitLabel = isLast
+        ? `${ICONS.check}&nbsp; Submit Claim`
+        : `Next &nbsp;${ICONS.next}`;
+
+      const html = `
+        <div style="text-align:center;margin-bottom:2rem;" class="animate-fade-up">
+          <h1 style="font-size:2.25rem;font-weight:800;color:var(--primary);margin-bottom:0.5rem;">Submit Your Claim</h1>
+          <p style="color:var(--muted-foreground);font-size:1rem;">Complete all steps to start your refund recovery</p>
+        </div>
+        ${renderStepper()}
+        ${stepHtml}
+        <div class="form-nav">
+          <button class="btn btn-outline btn-prev" id="prev-btn"
+            ${isFirst ? 'disabled style="opacity:0.38;cursor:not-allowed;"' : ''}>
+            ${ICONS.prev}&nbsp; Previous
+          </button>
+          <button class="btn btn-primary btn-next" id="next-btn" style="display:flex;align-items:center;gap:0.4rem;">
+            ${submitLabel}
+          </button>
+        </div>`;
+
+      document.getElementById('main-content').innerHTML = html;
+
+      // Wire navigation
+      document.getElementById('prev-btn').addEventListener('click', () => {
+        collectFormData();
+        if (currentStep > 1) {
+          currentStep--;
+          render();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      });
+
+      document.getElementById('next-btn').addEventListener('click', handleNext);
+
+      // Real-time validation
+      if (currentStep === 1) bindRealTimeValidation(1);
+      if (currentStep === 2) {
+        bindRealTimeValidation(2);
+        // Live description counter
+        const desc = document.getElementById('description');
+        if (desc) {
+          desc.addEventListener('input', () => {
+            const counter = document.getElementById('desc-counter');
+            if (counter) {
+              const len = desc.value.length;
+              counter.textContent = `${len} / 20+ characters required`;
+              counter.style.color = len >= 20 ? '#10b981' : 'var(--muted-foreground)';
+            }
+          });
+        }
+      }
+      if (currentStep === 3) {
+        // Description real-time in step 3
+        const desc = document.getElementById('description');
+        if (desc) {
+          desc.addEventListener('blur', () => {
+            const err = validateField('description', desc.value);
+            if (err) showFieldError(desc, err); else showFieldSuccess(desc);
+          });
+          desc.addEventListener('input', () => {
+            const counter = document.getElementById('desc-counter');
+            if (counter) {
+              const len = desc.value.length;
+              counter.textContent = `${len} / 20+ characters required`;
+              counter.style.color = len >= 20 ? '#10b981' : 'var(--muted-foreground)';
+            }
+            if (desc.classList.contains('is-invalid') || desc.classList.contains('is-valid')) {
+              const err = validateField('description', desc.value);
+              if (err) showFieldError(desc, err); else showFieldSuccess(desc);
+            }
+          });
+        }
+
+        // Upload drag & drop
+        const ua = document.getElementById('upload-area');
+        if (ua) {
+          ua.addEventListener('dragover', e => {
+            e.preventDefault();
+            ua.style.borderColor = 'var(--secondary)';
+            ua.style.background = 'rgba(37,99,235,0.06)';
+          });
+          ua.addEventListener('dragleave', () => {
+            ua.style.borderColor = '';
+            ua.style.background = '';
+          });
+          ua.addEventListener('drop', e => {
+            e.preventDefault();
+            ua.style.borderColor = '';
+            ua.style.background = '';
+            handleFileUpload({ target: { files: e.dataTransfer.files } });
+          });
+        }
+      }
+    }
+
+    // ═══════════════════════════════════════════════════════════════
+    // HANDLE NEXT / SUBMIT
+    // ═══════════════════════════════════════════════════════════════
+    function handleNext() {
+      collectFormData();
+
+      // Validate current step
+      let valid = true;
+      if (currentStep === 1) {
+        valid = validateStep(1);
+        if (!valid) showStepErrorBanner(I18n.t('valid.all.required'));
+      } else if (currentStep === 2) {
+        valid = validateStep(2);
+        if (!valid) showStepErrorBanner(I18n.t('valid.all.required'));
+      } else if (currentStep === 3) {
+        valid = validateStep3();
+        if (!valid) showStepErrorBanner(I18n.t('valid.upload.required'));
+      }
+
+      if (!valid) return;
+
+      // Mark step as complete
+      completedSteps.add(currentStep);
+
+      if (currentStep < 4) {
+        currentStep++;
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        // Final submit
+        claimId = `CR-2026-${String(Math.floor(Math.random()*999999)).padStart(6,'0')}`;
+        Toast.success(I18n.t('toast.submitted') + ' ID: ' + claimId);
+        completedSteps.add(4);
+        setTimeout(renderSuccess, 400);
+      }
+    }
+
+    // ═══════════════════════════════════════════════════════════════
+    // GOTO STEP (from confirmation edit buttons)
+    // ═══════════════════════════════════════════════════════════════
+    window.goToStep = function(n) {
+      collectFormData();
+      currentStep = n;
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    // ═══════════════════════════════════════════════════════════════
+    // FILE HANDLING
+    // ═══════════════════════════════════════════════════════════════
+    window.handleFileUpload = function(e) {
+      const files = Array.from(e.target.files || []);
+      const ua = document.getElementById('upload-area');
+      const uploadErr = document.getElementById('upload-error');
+
+      files.forEach(file => {
+        if (file.size > 5 * 1024 * 1024) {
+          Toast.error(`${file.name} is too large (max 5MB)`);
+          return;
+        }
+        const allowed = ['image/jpeg','image/png','image/gif','image/webp','application/pdf'];
+        if (!allowed.includes(file.type)) {
+          Toast.error(`${file.name}: unsupported file type`);
+          return;
+        }
+        uploadedFiles.push(file);
+      });
+
+      if (uploadedFiles.length > 0) {
+        if (ua)        { ua.classList.remove('is-invalid'); }
+        if (uploadErr) { uploadErr.style.display = 'none'; }
+        Toast.success(`${uploadedFiles.length} file(s) ready`);
+      }
+
+      // Re-render step 3 in place
+      render();
+    };
+
+    window.removeFile = function(i) {
+      uploadedFiles.splice(i, 1);
+      render();
+    };
+
+    window.clearAllFiles = function() {
+      uploadedFiles = [];
+      render();
+    };
+
+    // ═══════════════════════════════════════════════════════════════
+    // UTILITY
+    // ═══════════════════════════════════════════════════════════════
+    function escHtml(str) {
+      return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    // ═══════════════════════════════════════════════════════════════
+    // BOOT
+    // ═══════════════════════════════════════════════════════════════
+    render();
+
+    // Re-render on language change so form labels update
+    document.addEventListener('cr:languagechange', () => {
+      render();
+    });
+  });
+  </script>
+  <script src="../shared/i18n.js"></script>
+</body>
+</html>

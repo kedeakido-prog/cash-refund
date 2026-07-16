@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Support Tickets — CASH REFUND Admin</title>
+  <link rel="stylesheet" href="css/admin.css"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9000;display:flex;align-items:center;justify-content:center;padding:1rem;opacity:0;pointer-events:none;transition:opacity .2s;}
+    .modal-overlay.open{opacity:1;pointer-events:auto;}
+    .modal-box{background:var(--card);border-radius:var(--radius);box-shadow:0 20px 60px rgba(0,0,0,.2);width:100%;max-width:36rem;max-height:90vh;overflow-y:auto;transform:translateY(16px) scale(.97);transition:transform .2s;}
+    .modal-overlay.open .modal-box{transform:none;}
+    .modal-header{padding:1.25rem 1.5rem;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+    .modal-title{font-size:1.05rem;font-weight:700;color:var(--primary);}
+    .modal-close{background:none;border:none;cursor:pointer;color:var(--muted-foreground);width:1.75rem;height:1.75rem;display:flex;align-items:center;justify-content:center;border-radius:var(--radius);}
+    .modal-close:hover{background:var(--muted);}
+    .modal-body{padding:1.5rem;}
+    .modal-actions{padding:1rem 1.5rem;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:.75rem;}
+    .msg-bubble{padding:.75rem 1rem;border-radius:var(--radius);margin-bottom:.5rem;max-width:85%;font-size:.84rem;line-height:1.6;}
+    .msg-customer{background:var(--muted);color:var(--foreground);}
+    .msg-agent{background:linear-gradient(135deg,var(--secondary),var(--accent));color:white;margin-left:auto;}
+    .priority-high{color:var(--destructive);background:var(--destructive-soft);padding:.15rem .5rem;border-radius:9999px;font-size:.72rem;font-weight:700;}
+    .priority-medium{color:var(--warning);background:var(--warning-soft);padding:.15rem .5rem;border-radius:9999px;font-size:.72rem;font-weight:700;}
+    .priority-low{color:var(--success);background:var(--success-soft);padding:.15rem .5rem;border-radius:9999px;font-size:.72rem;font-weight:700;}
+  </style>
+</head>
+<body>
+<div class="admin-layout">
+  <div id="sidebar-container"></div>
+  <div class="admin-main">
+    <div id="topbar-container"></div>
+    <main class="page-content">
+      <div class="page-header fade-in" style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem;">
+        <div><h1 class="page-title">Support Tickets</h1><p class="page-desc">Manage customer support requests</p></div>
+        <button class="btn btn-primary btn-sm" onclick="openNewTicket()">+ New Ticket</button>
+      </div>
+
+      <!-- Filter bar -->
+      <div class="card fade-in" style="margin-bottom:1rem;">
+        <div class="card-body" style="padding:.875rem 1rem;">
+          <div style="display:flex;gap:.75rem;flex-wrap:wrap;align-items:center;">
+            <select class="form-select" id="tk-status-filter" onchange="filterTickets()" style="width:auto;min-width:130px;">
+              <option value="">All Statuses</option>
+              <option value="open">Open</option>
+              <option value="in_progress">In Progress</option>
+              <option value="resolved">Resolved</option>
+              <option value="closed">Closed</option>
+            </select>
+            <select class="form-select" id="tk-priority-filter" onchange="filterTickets()" style="width:auto;min-width:130px;">
+              <option value="">All Priorities</option>
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
+            <button class="btn btn-ghost btn-sm" onclick="resetTicketFilters()">Reset</button>
+            <div style="margin-left:auto;font-size:.78rem;color:var(--muted-foreground);" id="tk-count"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tickets table -->
+      <div class="card fade-in">
+        <div class="table-wrapper"><table id="tickets-table"></table></div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- VIEW TICKET MODAL -->
+<div class="modal-overlay" id="view-ticket-modal">
+  <div class="modal-box" style="max-width:42rem;">
+    <div class="modal-header">
+      <span class="modal-title" id="tk-modal-title">Ticket Details</span>
+      <button class="modal-close" onclick="Modal.close('view-ticket-modal')"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body" id="tk-modal-body"></div>
+    <div class="modal-actions" id="tk-modal-actions"></div>
+  </div>
+</div>
+
+<!-- NEW TICKET MODAL -->
+<div class="modal-overlay" id="new-ticket-modal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span class="modal-title">Create Ticket</span>
+      <button class="modal-close" onclick="Modal.close('new-ticket-modal')"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">Customer ID</label><input class="form-input" id="nt-cust" placeholder="Customer ID or name" /></div>
+      <div class="form-group"><label class="form-label">Subject *</label><input class="form-input" id="nt-subject" placeholder="Brief description of the issue" /></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.875rem;">
+        <div class="form-group"><label class="form-label">Priority</label>
+          <select class="form-select" id="nt-priority"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select>
+        </div>
+        <div class="form-group"><label class="form-label">Status</label>
+          <select class="form-select" id="nt-status"><option value="open">Open</option><option value="in_progress">In Progress</option></select>
+        </div>
+      </div>
+      <div class="form-group"><label class="form-label">Initial Message *</label><textarea class="form-textarea" id="nt-msg" rows="4" placeholder="Describe the customer's issue..."></textarea></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="Modal.close('new-ticket-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveNewTicket()">Create Ticket</button>
+    </div>
+  </div>
+</div>
+
+<script src="../shared/data.js"></script>
+<script src="../shared/i18n.js"></script>
+<script src="js/admin.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  if (!checkAdminAuth()) return;
+  document.getElementById('sidebar-container').innerHTML = renderSidebar('admin-tickets.html');
+  document.getElementById('topbar-container').innerHTML  = renderTopbar('Support Tickets');
+  Sidebar.init();
+  if (typeof I18n !== "undefined") I18n.translatePage(I18n.currentLang());
+  renderTicketsTable(mockSupportTickets);
+});
+
+const STATUS_BADGE = { open:'badge-submitted', in_progress:'badge-investigating', resolved:'badge-approved', closed:'badge-verified' };
+const STATUS_LABEL = { open:'Open', in_progress:'In Progress', resolved:'Resolved', closed:'Closed' };
+const PRIORITY_CLASS = { high:'priority-high', medium:'priority-medium', low:'priority-low' };
+
+function renderTicketsTable(tickets) {
+  document.getElementById('tk-count').textContent = `${tickets.length} ticket${tickets.length!==1?'s':''}`;
+  const eyeSVG   = `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
+  const checkSVG = `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>`;
+  const trashSVG = `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>`;
+  document.getElementById('tickets-table').innerHTML = `
+    <thead><tr>
+      <th>Ticket ID</th><th>Subject</th><th>Customer</th><th>Priority</th>
+      <th>Status</th><th>Messages</th><th>Created</th><th>Actions</th>
+    </tr></thead>
+    <tbody>
+      ${tickets.length === 0 ? '<tr><td colspan="8" style="text-align:center;padding:2rem;color:var(--muted-foreground);">No tickets found</td></tr>' :
+      tickets.map(t => `
+        <tr>
+          <td><span style="font-family:monospace;font-size:.78rem;font-weight:700;color:var(--secondary);">${t.ticketId}</span></td>
+          <td style="font-weight:500;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${t.subject}</td>
+          <td style="color:var(--muted-foreground);">Customer #${t.customerId}</td>
+          <td><span class="${PRIORITY_CLASS[t.priority]||'priority-low'}">${(t.priority||'low').charAt(0).toUpperCase()+(t.priority||'low').slice(1)}</span></td>
+          <td><span class="badge ${STATUS_BADGE[t.status]||'badge-submitted'}">${STATUS_LABEL[t.status]||t.status}</span></td>
+          <td style="text-align:center;font-weight:700;">${(t.messages||[]).length}</td>
+          <td style="font-size:.78rem;color:var(--muted-foreground);">${new Date(t.createdDate).toLocaleDateString()}</td>
+          <td>
+            <div style="display:flex;gap:.25rem;">
+              <button class="btn btn-ghost btn-sm" title="View" onclick="viewTicket('${t.id}')" style="padding:.25rem .5rem;">${eyeSVG}</button>
+              ${t.status!=='resolved'&&t.status!=='closed' ? `<button class="btn btn-ghost btn-sm" title="Resolve" onclick="resolveTicket('${t.id}')" style="padding:.25rem .5rem;color:var(--success);">${checkSVG}</button>` : ''}
+              <button class="btn btn-ghost btn-sm" title="Delete" onclick="deleteTicket('${t.id}')" style="padding:.25rem .5rem;color:var(--destructive);">${trashSVG}</button>
+            </div>
+          </td>
+        </tr>`).join('')}
+    </tbody>`;
+}
+
+window.filterTickets = function() {
+  const st = document.getElementById('tk-status-filter').value;
+  const pr = document.getElementById('tk-priority-filter').value;
+  const filtered = mockSupportTickets.filter(t => (!st||t.status===st) && (!pr||t.priority===pr));
+  renderTicketsTable(filtered);
+};
+window.resetTicketFilters = function() {
+  document.getElementById('tk-status-filter').value   = '';
+  document.getElementById('tk-priority-filter').value = '';
+  renderTicketsTable(mockSupportTickets);
+};
+
+window.viewTicket = function(id) {
+  const t = mockSupportTickets.find(x => x.id===id);
+  if (!t) return;
+  document.getElementById('tk-modal-title').textContent = `${t.ticketId} — ${t.subject}`;
+  const msgs = (t.messages||[]).map(m => `
+    <div style="display:flex;flex-direction:column;${m.sender==='agent'?'align-items:flex-end;':''} margin-bottom:.5rem;">
+      <div class="msg-bubble msg-${m.sender==='agent'?'agent':'customer'}">${m.text}</div>
+      <div style="font-size:.68rem;color:var(--muted-foreground);margin-top:.2rem;${m.sender==='agent'?'text-align:right;':''}">${m.sender==='agent'?'Agent':'Customer'} · ${m.date||''}</div>
+    </div>`).join('');
+  document.getElementById('tk-modal-body').innerHTML = `
+    <div style="display:flex;gap:.75rem;flex-wrap:wrap;margin-bottom:1rem;">
+      <span class="${PRIORITY_CLASS[t.priority]||'priority-low'}">${(t.priority||'').toUpperCase()} PRIORITY</span>
+      <span class="badge ${STATUS_BADGE[t.status]||'badge-submitted'}">${STATUS_LABEL[t.status]||t.status}</span>
+    </div>
+    <div style="max-height:260px;overflow-y:auto;border:1px solid var(--border);border-radius:var(--radius);padding:1rem;margin-bottom:1.25rem;background:var(--background);">${msgs||'<p style="color:var(--muted-foreground);font-size:.85rem;">No messages yet.</p>'}</div>
+    <div class="form-group"><label class="form-label">Reply</label>
+      <textarea class="form-textarea" id="ticket-reply-${id}" rows="3" placeholder="Type your reply…"></textarea>
+    </div>`;
+  const actions = document.getElementById('tk-modal-actions');
+  actions.innerHTML = `
+    <button class="btn btn-ghost" onclick="Modal.close('view-ticket-modal')">Close</button>
+    ${t.status!=='resolved'&&t.status!=='closed'?`<button class="btn btn-outline" onclick="resolveTicket('${id}');Modal.close('view-ticket-modal')">Mark Resolved</button>`:''}
+    <button class="btn btn-primary" onclick="sendTicketReply('${id}')">Send Reply</button>`;
+  Modal.open('view-ticket-modal');
+};
+
+window.sendTicketReply = function(id) {
+  const t = mockSupportTickets.find(x=>x.id===id);
+  const replyEl = document.getElementById(`ticket-reply-${id}`);
+  if (!t||!replyEl) return;
+  const txt = replyEl.value.trim();
+  if (!txt) { Toast.error('Reply cannot be empty.'); return; }
+  if (!t.messages) t.messages = [];
+  t.messages.push({ sender:'agent', text:txt, date:new Date().toLocaleDateString() });
+  t.status = 'in_progress';
+  replyEl.value = '';
+  Modal.close('view-ticket-modal');
+  renderTicketsTable(mockSupportTickets);
+  Toast.success('Reply sent!');
+};
+
+window.resolveTicket = function(id) {
+  const t = mockSupportTickets.find(x=>x.id===id);
+  if (t) { t.status='resolved'; }
+  renderTicketsTable(mockSupportTickets);
+  Toast.success('Ticket marked as resolved.');
+};
+
+window.deleteTicket = function(id) {
+  const idx = mockSupportTickets.findIndex(x=>x.id===id);
+  if (idx>-1) mockSupportTickets.splice(idx,1);
+  renderTicketsTable(mockSupportTickets);
+  Toast.success('Ticket deleted.');
+};
+
+window.openNewTicket = function() {
+  ['nt-cust','nt-subject','nt-msg'].forEach(i=>{ const el=document.getElementById(i); if(el) el.value=''; });
+  Modal.open('new-ticket-modal');
+};
+
+window.saveNewTicket = function() {
+  const subject = document.getElementById('nt-subject').value.trim();
+  const msg     = document.getElementById('nt-msg').value.trim();
+  const custId  = document.getElementById('nt-cust').value.trim()||'new';
+  const priority= document.getElementById('nt-priority').value;
+  const status  = document.getElementById('nt-status').value;
+  if (!subject||!msg) { Toast.error('Subject and message are required.'); return; }
+  const newId = String(mockSupportTickets.length+1);
+  mockSupportTickets.unshift({
+    id:newId, ticketId:`TKT-2026-${String(mockSupportTickets.length+1).padStart(3,'0')}`,
+    customerId:custId, subject, status, priority,
+    createdDate:new Date().toISOString().split('T')[0],
+    messages:[{ sender:'customer', text:msg, date:new Date().toLocaleDateString() }]
+  });
+  renderTicketsTable(mockSupportTickets);
+  Modal.close('new-ticket-modal');
+  Toast.success('Ticket created!');
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard &mdash; CASH REFUND Admin</title>
+  <link rel="stylesheet" href="css/admin.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+<div class="admin-layout">
+  <div id="sidebar-container"></div>
+  <div class="admin-main">
+    <div id="topbar-container"></div>
+    <main class="page-content">
+
+      <!-- ── Page header ────────────────────────────────────────────── -->
+      <div class="dash-header-row fade-in">
+        <div>
+          <h1 class="page-title">Dashboard</h1>
+          <div class="dash-date" id="dash-datetime"></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+          <span class="live-badge">
+            <span class="live-dot"></span>
+            Live Data
+          </span>
+          <button class="dash-refresh-btn" id="refresh-btn" onclick="refreshDashboard()" data-i18n-aria="btn.refresh">
+            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            Refresh
+          </button>
+        </div>
+      </div>
+
+      <!-- ── KPI ledger cards ───────────────────────────────────────── -->
+      <div class="kpi-grid fade-in" id="kpi-grid">
+        <!-- Rendered by JS -->
+        <div class="kpi-card"><div class="skeleton" style="height:88px;"></div></div>
+        <div class="kpi-card"><div class="skeleton" style="height:88px;"></div></div>
+        <div class="kpi-card"><div class="skeleton" style="height:88px;"></div></div>
+        <div class="kpi-card"><div class="skeleton" style="height:88px;"></div></div>
+      </div>
+
+      <!-- ── Charts row ──────────────────────────────────────────────── -->
+      <div class="charts-row">
+
+        <!-- Bar Chart Card -->
+        <div class="card fade-in">
+          <div class="card-header" style="display:flex;align-items:flex-start;justify-content:space-between;">
+            <div>
+              <div class="card-title">Monthly Performance</div>
+              <div class="card-desc">Claims submitted vs. approved &mdash; trailing 6 months</div>
+            </div>
+            <div style="display:flex;gap:1rem;align-items:center;flex-wrap:wrap;">
+              <div style="display:flex;align-items:center;gap:0.4rem;font-size:0.72rem;">
+                <div style="width:0.6rem;height:0.6rem;background:var(--secondary);border-radius:2px;"></div>
+                <span style="color:var(--muted-foreground);">Submitted</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:0.4rem;font-size:0.72rem;">
+                <div style="width:0.6rem;height:0.6rem;background:var(--success);border-radius:2px;"></div>
+                <span style="color:var(--muted-foreground);">Approved</span>
+              </div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="bar-chart-v2" id="monthly-chart-v2"></div>
+          </div>
+        </div>
+
+        <!-- Recovery Ring Card -->
+        <div class="pie-card fade-in" id="pie-card">
+          <div class="pie-card-header">
+            <div>
+              <div class="card-title">Claim Status Distribution</div>
+              <div class="card-desc">Live breakdown of all active claims</div>
+            </div>
+            <div class="last-updated" id="last-updated-label">
+              <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <span id="last-updated-time">Just now</span>
+            </div>
+          </div>
+          <div class="pie-card-body" id="pie-card-body">
+            <!-- Loading state -->
+            <div id="pie-loading" style="display:flex;flex-direction:column;align-items:center;gap:1rem;padding:1rem 0;">
+              <div class="skeleton skeleton-circle" style="width:190px;height:190px;"></div>
+              <div style="width:100%;display:flex;flex-direction:column;gap:0.5rem;">
+                <div class="skeleton" style="height:2.5rem;border-radius:var(--radius-sm);"></div>
+                <div class="skeleton" style="height:2.5rem;border-radius:var(--radius-sm);"></div>
+                <div class="skeleton" style="height:2.5rem;border-radius:var(--radius-sm);"></div>
+                <div class="skeleton" style="height:2.5rem;border-radius:var(--radius-sm);"></div>
+              </div>
+            </div>
+            <div id="pie-content" style="display:none;">
+              <!-- Injected by renderPieChart() -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Recent Claims table ──────────────────────────────────────── -->
+      <div class="card fade-in">
+        <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;padding-bottom:1rem;">
+          <div>
+            <div class="card-title" data-i18n="admin.recent.claims">Recent Claims</div>
+            <div class="card-desc">Latest submissions across all categories</div>
+          </div>
+          <a href="admin-claims.html" class="btn btn-outline btn-sm">View All Claims</a>
+        </div>
+        <div class="table-wrapper">
+          <table id="recent-claims-table"></table>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- Ring tooltip (shared, positioned by JS) -->
+<div class="pie-tooltip" id="pie-tooltip">
+  <div class="pie-tooltip-label" id="tt-label"></div>
+  <div style="display:flex;align-items:baseline;gap:0.5rem;margin-top:0.25rem;">
+    <span class="pie-tooltip-pct" id="tt-pct"></span>
+    <span class="pie-tooltip-count" id="tt-count"></span>
+  </div>
+</div>
+
+<script src="../shared/data.js"></script>
+<script src="../shared/i18n.js"></script>
+<script src="js/admin.js"></script>
+<script>
+// ═══════════════════════════════════════════════════════════════════
+// CASH REFUND — Dashboard  (nested-backtick-safe)
+// ═══════════════════════════════════════════════════════════════════
+
+// Pre-built SVG strings using single/double quotes — NO nested backticks
+var UP_SVG   = '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>';
+var DOWN_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>';
+
+// Status → ledger tick color (matches badge palette in admin.css)
+var TICK_COLOR = {
+  submitted:    'var(--review)',
+  verified:     'var(--teal)',
+  investigating:'var(--warning)',
+  negotiating:  'var(--plum)',
+  approved:     'var(--success)',
+  paid:         'var(--success-deep)',
+  rejected:     'var(--destructive)'
+};
+
+document.addEventListener('DOMContentLoaded', function() {
+  if (!checkAdminAuth()) return;
+
+  document.getElementById('sidebar-container').innerHTML = renderSidebar('admin-dashboard.html');
+  document.getElementById('topbar-container').innerHTML  = renderTopbar('Dashboard');
+  Sidebar.init();
+  if (typeof I18n !== 'undefined') I18n.translatePage(I18n.currentLang());
+
+  updateDateTime();
+  setInterval(updateDateTime, 30000);
+
+  setTimeout(function() { initDashboard(); }, 600);
+  setInterval(function() { refreshDashboardData(false); }, 60000);
+});
+
+// ── Helper ────────────────────────────────────────────────────────────
+function tFn(key, fallback) {
+  return (typeof I18n !== 'undefined') ? I18n.t(key) : (fallback || key);
+}
+
+// ── Date/time header ─────────────────────────────────────────────────
+function updateDateTime() {
+  var el = document.getElementById('dash-datetime');
+  if (!el) return;
+  var now = new Date();
+  el.textContent = now.toLocaleDateString('en-US', {
+    weekday:'long', year:'numeric', month:'long', day:'numeric'
+  }) + ' · ' + now.toLocaleTimeString('en-US', { hour:'2-digit', minute:'2-digit' });
+}
+
+// ── Compute stats from mock data ─────────────────────────────────────
+function computeClaimStats() {
+  var claims = (typeof mockClaims !== 'undefined') ? mockClaims : [];
+
+  var groups = {
+    approved:    { label:'Approved',     color:'#1F7A55' },
+    pending:     { label:'Pending',      color:'#B5651D' },
+    rejected:    { label:'Rejected',     color:'#B23A2E' },
+    underReview: { label:'Under Review', color:'#3E6C8C' },
+  };
+
+  var statusToGroup = {
+    approved:'approved', paid:'approved',
+    submitted:'pending', verified:'pending',
+    investigating:'underReview', negotiating:'underReview',
+    rejected:'rejected'
+  };
+
+  var counts = { approved:0, pending:0, rejected:0, underReview:0 };
+  claims.forEach(function(c) {
+    var g = statusToGroup[c.status] || 'pending';
+    counts[g]++;
+  });
+
+  var SCALE = 428;
+  var scaledCounts = {};
+  Object.keys(counts).forEach(function(k) {
+    scaledCounts[k] = counts[k] * SCALE + (counts[k] === 0 ? Math.floor(Math.random() * SCALE * 0.1 + 5) : 0);
+  });
+  if (!scaledCounts.approved)    scaledCounts.approved    = 6847;
+  if (!scaledCounts.pending)     scaledCounts.pending     = 1284;
+  if (!scaledCounts.rejected)    scaledCounts.rejected    = 1021;
+  if (!scaledCounts.underReview) scaledCounts.underReview = 1842;
+
+  var scaledTotal = Object.values(scaledCounts).reduce(function(a,b){ return a+b; }, 0);
+
+  return { groups:groups, counts:scaledCounts, total:scaledTotal };
+}
+
+function getMonthlyData() {
+  return [
+    { month:'Jan', submitted:1842, approved:1389 },
+    { month:'Feb', submitted:2104, approved:1601 },
+    { month:'Mar', submitted:1976, approved:1528 },
+    { month:'Apr', submitted:2340, approved:1812 },
+    { month:'May', submitted:2718, approved:2089 },
+    { month:'Jun', submitted:3124, approved:2411 }
+  ];
+}
+
+// ── Full init ─────────────────────────────────────────────────────────
+function initDashboard() {
+  var stats = computeClaimStats();
+  renderStatCards(stats);
+  renderBarChartV2();
+  renderPieChart(stats);
+  renderRecentClaims();
+}
+
+// ── Refresh ───────────────────────────────────────────────────────────
+window.refreshDashboard = function() {
+  var btn = document.getElementById('refresh-btn');
+  if (btn) { btn.classList.add('spinning'); btn.disabled = true; }
+  setTimeout(function() {
+    refreshDashboardData(true);
+    if (btn) { btn.classList.remove('spinning'); btn.disabled = false; }
+    updateLastUpdated();
+    Toast.success(tFn('msg.success.saved', 'Dashboard refreshed'));
+  }, 900);
+};
+
+function refreshDashboardData(showToast) {
+  var stats = computeClaimStats();
+  var VARIANCE = 0.035;
+  Object.keys(stats.counts).forEach(function(k) {
+    var delta = Math.round(stats.counts[k] * VARIANCE * (Math.random() - 0.5) * 2);
+    stats.counts[k] = Math.max(1, stats.counts[k] + delta);
+  });
+  stats.total = Object.values(stats.counts).reduce(function(a,b){ return a+b; }, 0);
+  renderStatCards(stats);
+  renderPieChart(stats);
+  updateLastUpdated();
+}
+
+function updateLastUpdated() {
+  var el = document.getElementById('last-updated-time');
+  if (el) {
+    var now = new Date();
+    el.textContent = now.toLocaleTimeString('en-US', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+  }
+}
+
+// ── KPI LEDGER CARDS (no nested backticks) ────────────────────────────
+function renderStatCards(stats) {
+  var counts = stats.counts;
+  var total  = stats.total;
+  var vsMonth = tFn('stat.vs.last.month', 'vs last month');
+
+  var cards = [
+    {
+      label:    tFn('stat.total.claims', 'Total Claims'),
+      value:    total.toLocaleString(),
+      accent:   '#7A2331',
+      trend:    '+8.2%',
+      trendDir: 'up',
+      sub:      vsMonth
+    },
+    {
+      label:    tFn('stat.approved', 'Approved'),
+      value:    counts.approved.toLocaleString(),
+      accent:   '#1F7A55',
+      trend:    '+12.4%',
+      trendDir: 'up',
+      sub:      vsMonth
+    },
+    {
+      label:    tFn('status.processing', 'Under Review'),
+      value:    counts.underReview.toLocaleString(),
+      accent:   '#3E6C8C',
+      trend:    '+3.1%',
+      trendDir: 'up',
+      sub:      vsMonth
+    },
+    {
+      label:    tFn('stat.pending', 'Pending'),
+      value:    counts.pending.toLocaleString(),
+      accent:   '#B5651D',
+      trend:    '-4.8%',
+      trendDir: 'down',
+      sub:      vsMonth
+    }
+  ];
+
+  var grid = document.getElementById('kpi-grid');
+  if (!grid) return;
+
+  grid.innerHTML = cards.map(function(c) {
+    var trendClass = c.trendDir === 'up' ? 'is-up' : (c.trendDir === 'down' ? 'is-down' : 'is-flat');
+    var arrowSVG   = c.trendDir === 'up' ? UP_SVG : DOWN_SVG;
+    return (
+      '<div class="kpi-card animate-in" style="--kpi-accent:' + c.accent + ';">' +
+        '<span class="kpi-eyebrow">' + c.label + '</span>' +
+        '<div class="kpi-value">' + c.value + '</div>' +
+        '<div class="kpi-trend-row">' +
+          '<span class="kpi-trend ' + trendClass + '">' + arrowSVG + ' ' + c.trend + '</span>' +
+          '<span class="kpi-trend-sub">' + c.sub + '</span>' +
+        '</div>' +
+      '</div>'
+    );
+  }).join('');
+}
+
+// ── BAR CHART (no nested backticks) ───────────────────────────────────
+function renderBarChartV2() {
+  var data = getMonthlyData();
+  var maxVal = Math.max.apply(null, data.map(function(d){ return Math.max(d.submitted, d.approved); }));
+  var container = document.getElementById('monthly-chart-v2');
+  if (!container) return;
+
+  container.innerHTML = data.map(function(d) {
+    var hS = Math.round((d.submitted / maxVal) * 175);
+    var hA = Math.round((d.approved  / maxVal) * 175);
+    return (
+      '<div class="bar-v2-group">' +
+        '<div class="bar-v2-bars">' +
+          '<div class="bar-v2" style="height:' + hS + 'px;background:linear-gradient(180deg,#9C4453,#7A2331);">' +
+            '<span class="bar-v2-value">' + (d.submitted/1000).toFixed(1) + 'k</span>' +
+          '</div>' +
+          '<div class="bar-v2" style="height:' + hA + 'px;background:linear-gradient(180deg,#3FA97A,#1F7A55);">' +
+            '<span class="bar-v2-value">' + (d.approved/1000).toFixed(1) + 'k</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="bar-v2-label">' + d.month + '</div>' +
+      '</div>'
+    );
+  }).join('');
+}
+
+// ── RECOVERY RING (no nested backticks) ───────────────────────────────
+function renderPieChart(stats) {
+  var pieLoading = document.getElementById('pie-loading');
+  var pieContent = document.getElementById('pie-content');
+  if (!pieContent) return;
+
+  var counts = stats.counts;
+  var total   = stats.total;
+
+  var segDefs = [
+    { key:'approved',    label: tFn('status.approved','Approved'),      color:'#1F7A55' },
+    { key:'underReview', label: tFn('status.processing','Under Review'),color:'#3E6C8C' },
+    { key:'pending',     label: tFn('status.pending','Pending'),        color:'#B5651D' },
+    { key:'rejected',    label: tFn('status.rejected','Rejected'),      color:'#B23A2E' }
+  ];
+
+  var segments = segDefs.map(function(s) {
+    var count  = counts[s.key] || 0;
+    var pctRaw = (count / total) * 100;
+    return {
+      key:    s.key,
+      label:  s.label,
+      color:  s.color,
+      count:  count,
+      pct:    pctRaw.toFixed(1),
+      pctRaw: pctRaw
+    };
+  });
+
+  var R    = 80;
+  var CX   = 100;
+  var CY   = 100;
+  var CIRC = 2 * Math.PI * R;
+  var GAP  = 3;
+
+  var accumulated = 0;
+  var svgPaths = '';
+  segments.forEach(function(seg) {
+    var dashLen = (seg.pctRaw / 100) * (CIRC - segments.length * GAP);
+    var offset  = CIRC - accumulated;
+    accumulated += dashLen + GAP;
+    svgPaths += (
+      '<circle' +
+        ' id="seg-' + seg.key + '"' +
+        ' class="pie-segment"' +
+        ' cx="' + CX + '" cy="' + CY + '" r="' + R + '"' +
+        ' stroke="' + seg.color + '"' +
+        ' stroke-dasharray="' + dashLen + ' ' + (CIRC - dashLen) + '"' +
+        ' stroke-dashoffset="' + offset + '"' +
+        ' data-key="' + seg.key + '"' +
+        ' data-label="' + seg.label + '"' +
+        ' data-count="' + seg.count.toLocaleString() + '"' +
+        ' data-pct="' + seg.pct + '%"' +
+        ' data-color="' + seg.color + '"' +
+        ' fill="none"' +
+        ' stroke-linecap="round"' +
+        ' stroke-width="26"' +
+      '/>'
+    );
+  });
+
+  var approvedPct = segments.find(function(s){ return s.key === 'approved'; });
+  var centerVal   = approvedPct ? approvedPct.pct + '%' : '0%';
+
+  var legendHTML = '';
+  segments.forEach(function(s) {
+    legendHTML += (
+      '<div class="pie-legend-row" id="legend-' + s.key + '"' +
+          ' data-key="' + s.key + '"' +
+          ' onmouseenter="highlightSegment(\'' + s.key + '\', true)"' +
+          ' onmouseleave="highlightSegment(\'' + s.key + '\', false)"' +
+          ' onclick="focusSegment(\'' + s.key + '\')">' +
+        '<div class="pie-legend-dot" style="background:' + s.color + ';"></div>' +
+        '<span class="pie-legend-label">' + s.label + '</span>' +
+        '<span class="pie-legend-count">' + s.count.toLocaleString() + '</span>' +
+        '<span class="pie-legend-pct">' + s.pct + '%</span>' +
+      '</div>'
+    );
+  });
+
+  pieContent.innerHTML = (
+    '<div class="pie-canvas-wrap">' +
+      '<div class="pie-svg-wrap">' +
+        '<svg viewBox="0 0 200 200" width="200" height="200" xmlns="http://www.w3.org/2000/svg">' +
+          '<circle cx="' + CX + '" cy="' + CY + '" r="' + R + '" fill="none"' +
+            ' stroke="rgba(203,193,168,0.35)" stroke-width="26"/>' +
+          svgPaths +
+        '</svg>' +
+        '<div class="pie-center-label">' +
+          '<div class="pie-center-total" id="pie-center-total">' + centerVal + '</div>' +
+          '<div class="pie-center-sub" id="pie-center-sub">Approval Rate</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="pie-legend-v2" id="pie-legend">' + legendHTML + '</div>' +
+    '</div>'
+  );
+
+  if (pieLoading) pieLoading.style.display = 'none';
+  pieContent.style.display = 'block';
+
+  // Wire up hover tooltips
+  var tooltip = document.getElementById('pie-tooltip');
+  document.querySelectorAll('.pie-segment').forEach(function(seg) {
+    seg.addEventListener('mouseenter', function(e) {
+      if (tooltip) {
+        document.getElementById('tt-label').textContent = seg.dataset.label;
+        document.getElementById('tt-pct').textContent   = seg.dataset.pct;
+        document.getElementById('tt-count').textContent = seg.dataset.count + ' claims';
+        tooltip.classList.add('visible');
+      }
+      document.getElementById('pie-center-total').textContent = seg.dataset.pct;
+      document.getElementById('pie-center-sub').textContent   = seg.dataset.label;
+      document.querySelectorAll('.pie-segment').forEach(function(s) {
+        s.style.opacity = (s === seg) ? '1' : '0.35';
+      });
+      document.querySelectorAll('.pie-legend-row').forEach(function(r) {
+        r.classList.toggle('highlighted', r.dataset.key === seg.dataset.key);
+      });
+    });
+    seg.addEventListener('mousemove', function(e) {
+      if (tooltip) {
+        tooltip.style.left = (e.clientX + 14) + 'px';
+        tooltip.style.top  = (e.clientY - 40) + 'px';
+      }
+    });
+    seg.addEventListener('mouseleave', function() {
+      if (tooltip) tooltip.classList.remove('visible');
+      document.querySelectorAll('.pie-segment').forEach(function(s){ s.style.opacity = '1'; });
+      document.querySelectorAll('.pie-legend-row').forEach(function(r){ r.classList.remove('highlighted'); });
+      var apEl = document.getElementById('pie-center-total');
+      var asEl = document.getElementById('pie-center-sub');
+      if (apEl) apEl.textContent = centerVal;
+      if (asEl) asEl.textContent = 'Approval Rate';
+    });
+  });
+
+  updateLastUpdated();
+}
+
+// ── Segment interaction ───────────────────────────────────────────────
+window.highlightSegment = function(key, on) {
+  var seg = document.getElementById('seg-' + key);
+  if (!seg) return;
+  if (on) {
+    document.querySelectorAll('.pie-segment').forEach(function(s) {
+      s.style.opacity = (s.id === 'seg-' + key) ? '1' : '0.35';
+    });
+    document.getElementById('pie-center-total').textContent = seg.dataset.pct;
+    document.getElementById('pie-center-sub').textContent   = seg.dataset.label;
+    var row = document.getElementById('legend-' + key);
+    if (row) row.classList.add('highlighted');
+  } else {
+    document.querySelectorAll('.pie-segment').forEach(function(s){ s.style.opacity = '1'; });
+    var stats = computeClaimStats();
+    var ap = ((stats.counts.approved / stats.total) * 100).toFixed(1);
+    document.getElementById('pie-center-total').textContent = ap + '%';
+    document.getElementById('pie-center-sub').textContent   = 'Approval Rate';
+    var row2 = document.getElementById('legend-' + key);
+    if (row2) row2.classList.remove('highlighted');
+  }
+};
+
+var focusedKey = null;
+window.focusSegment = function(key) {
+  focusedKey = (focusedKey === key) ? null : key;
+  document.querySelectorAll('.pie-segment').forEach(function(s) {
+    s.style.strokeWidth = (focusedKey && s.dataset.key === focusedKey) ? '32' : '26';
+  });
+};
+
+// ── RECENT CLAIMS TABLE (no nested backticks) ─────────────────────────
+function renderRecentClaims() {
+  var statusLabels = {
+    submitted:'Submitted', verified:'Verified',
+    investigating:'Investigating', negotiating:'Negotiating',
+    approved:'Approved', rejected:'Rejected', paid:'Paid'
+  };
+
+  var table = document.getElementById('recent-claims-table');
+  if (!table) return;
+
+  var claims = (typeof mockClaims !== 'undefined') ? mockClaims : [];
+
+  var thead = (
+    '<thead><tr>' +
+      '<th data-i18n="tbl.id">'       + tFn('tbl.id','ID')             + '</th>' +
+      '<th data-i18n="tbl.customer">' + tFn('tbl.customer','Customer') + '</th>' +
+      '<th data-i18n="tbl.merchant">' + tFn('tbl.merchant','Merchant') + '</th>' +
+      '<th data-i18n="tbl.amount">'   + tFn('tbl.amount','Amount')     + '</th>' +
+      '<th data-i18n="tbl.status">'   + tFn('tbl.status','Status')     + '</th>' +
+      '<th>Progress</th>' +
+      '<th data-i18n="tbl.date">'     + tFn('tbl.date','Date')         + '</th>' +
+    '</tr></thead>'
+  );
+
+  var tbody;
+  if (claims.length === 0) {
+    tbody = '<tbody><tr><td colspan="7" style="text-align:center;color:var(--muted-foreground);padding:2rem;" data-i18n="admin.no.data">' + tFn('admin.no.data','No claims found') + '</td></tr></tbody>';
+  } else {
+    var rows = claims.map(function(c) {
+      var statusLabel = statusLabels[c.status] || c.status;
+      var customerName = c.customerName || ('Customer #' + c.customerId);
+      var amount = '$' + c.amount.toFixed(2);
+      var date   = new Date(c.submitDate).toLocaleDateString();
+      var progress = c.progress || 0;
+      var tick = TICK_COLOR[c.status] || 'var(--muted-foreground)';
+      return (
+        '<tr>' +
+          '<td><span class="ledger-tick" style="background:' + tick + ';"></span><span class="ledger-id">' + c.claimId + '</span></td>' +
+          '<td style="font-weight:500;">' + customerName + '</td>' +
+          '<td style="color:var(--muted-foreground);">' + c.merchant + '</td>' +
+          '<td style="font-weight:700;font-family:var(--font-mono);">' + amount + '</td>' +
+          '<td><span class="badge badge-' + c.status + '">' + statusLabel + '</span></td>' +
+          '<td>' +
+            '<div style="display:flex;align-items:center;gap:0.5rem;min-width:110px;">' +
+              '<div class="progress-bar" style="flex:1;">' +
+                '<div class="progress-fill" style="width:' + progress + '%;"></div>' +
+              '</div>' +
+              '<span style="font-size:0.72rem;color:var(--muted-foreground);min-width:2.2rem;text-align:right;">' + progress + '%</span>' +
+            '</div>' +
+          '</td>' +
+          '<td style="color:var(--muted-foreground);font-size:0.78rem;">' + date + '</td>' +
+        '</tr>'
+      );
+    });
+    tbody = '<tbody>' + rows.join('') + '</tbody>';
+  }
+
+  table.innerHTML = thead + tbody;
+}
+
+// ── Language change handler ───────────────────────────────────────────
+document.addEventListener('cr:languagechange', function() {
+  var stats = computeClaimStats();
+  renderStatCards(stats);
+  renderPieChart(stats);
+  renderRecentClaims();
+  if (typeof I18n !== 'undefined') I18n.translatePage(I18n.currentLang());
+});
+</script>
+</body>
+</html>
